@@ -1,0 +1,3092 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escala &amp; Controlo Salarial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            },
+            colors: {
+              page: '#f6f5f2',
+              surface: '#ffffff',
+              elevated: '#efede8',
+              line: '#e2dfd7',
+              petrol: {
+                50: '#eff6ff',
+                100: '#dbeafe',
+                600: '#1d4ed8',
+                700: '#2563eb',
+                800: '#1e40af',
+              },
+              royal: {
+                50: '#f5f3ff',
+                100: '#ede9fe',
+                600: '#7c3aed',
+                700: '#6d28d9',
+              },
+              amberwarm: {
+                50: '#fff7ed',
+                100: '#ffedd5',
+                600: '#ea580c',
+                700: '#c2410c',
+              },
+              leaf: {
+                50: '#f0fdfa',
+                100: '#ccfbf1',
+                600: '#0d9488',
+                700: '#0f766e',
+              }
+            },
+            boxShadow: {
+              card: '0 4px 20px -4px rgba(28, 25, 23, 0.06), 0 1px 2px 0 rgba(28, 25, 23, 0.04)',
+              float: '0 20px 45px -12px rgba(28, 25, 23, 0.16), 0 2px 6px 0 rgba(28, 25, 23, 0.05)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    @layer base {
+      html {
+        font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: #f6f5f2;
+        color: #1c1917;
+        color-scheme: light;
+      }
+      body {
+        background-image:
+          radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.06), transparent 42%),
+          radial-gradient(circle at 88% 8%, rgba(234, 88, 12, 0.05), transparent 40%);
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-banner {
+        display: block !important;
+      }
+      .print-box {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-page text-slate-900 antialiased selection:bg-petrol-100 selection:text-petrol-800">
+
+  <!-- Notificações não intrusivas -->
+  <div id="toastStack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+  <!-- Cabeçalho visível apenas na impressão -->
+  <div class="print-banner hidden mb-6 border-b border-slate-300 pb-4">
+    <h1 class="text-xl font-bold text-slate-900">Escala de Trabalho &amp; Controlo Salarial</h1>
+    <p id="printSubtitle" class="text-xs text-slate-600 mt-1"></p>
+  </div>
+
+  <!-- 1. CABEÇALHO SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line no-print">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Título e descrição -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-petrol-700/15 border border-petrol-700/35 text-petrol-800 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+            Escala &amp; Controlo Salarial
+          </h1>
+          <p class="text-xs text-slate-500 truncate hidden sm:block">
+            Planeamento de turnos, horas extra e estimativa salarial mensal em euros
+          </p>
+        </div>
+      </div>
+
+      <!-- Navegação de mês/ano + Ações principais -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center rounded-xl bg-page border border-line p-1">
+          <button id="prevMonthBtn" type="button" title="Mês anterior" aria-label="Mês anterior"
+            class="p-2 rounded-lg text-slate-500 hover:bg-surface hover:text-petrol-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <span id="currentMonthLabel" class="px-3 py-1 text-xs sm:text-sm font-bold text-slate-900 capitalize min-w-[128px] text-center">
+            —
+          </span>
+
+          <button id="todayBtn" type="button" title="Ir para o mês de hoje"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold text-petrol-800 bg-petrol-50 hover:bg-petrol-100 border border-petrol-700/20 transition">
+            Hoje
+          </button>
+
+          <button id="nextMonthBtn" type="button" title="Mês seguinte" aria-label="Mês seguinte"
+            class="p-2 rounded-lg text-slate-500 hover:bg-surface hover:text-petrol-700 transition ml-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="togglePatternDrawerBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-petrol-700 hover:bg-petrol-600 text-white shadow-xs transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+          </svg>
+          <span>Padrão Semanal</span>
+        </button>
+
+        <button id="printReportBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-surface hover:bg-elevated text-slate-700 border border-line transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span class="hidden sm:inline">Imprimir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- NAVEGAÇÃO POR ABAS -->
+    <nav aria-label="Separadores principais" class="flex flex-wrap items-center gap-2 border-b border-line pb-3 no-print">
+      <button id="tabBtnEscala" type="button" data-tab="escala"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-petrol-700 text-white transition">
+        <span>Escala &amp; Salário</span>
+      </button>
+      <button id="tabBtnSalario" type="button" data-tab="salario"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition">
+        <span>Salário</span>
+      </button>
+      <button id="tabBtnControlo" type="button" data-tab="controlo"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition">
+        <span>Controlo</span>
+      </button>
+      <button id="tabBtnDefinicoes" type="button" data-tab="definicoes"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition">
+        <span>Definições</span>
+      </button>
+    </nav>
+
+    <!-- ABA 1: ESCALA & SALÁRIO -->
+    <div id="tabPanelEscala" class="space-y-6">
+
+    <!-- 2. FAIXA DE 4 CARTÕES KPI NO TOPO -->
+    <section aria-label="Indicadores mensais" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+      <!-- KPI 1: Horas Trabalhadas -->
+      <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Horas Trabalhadas</span>
+          <span class="w-9 h-9 rounded-xl bg-royal-50 border border-royal-600/20 text-royal-700 flex items-center justify-center font-bold text-xs">
+            H
+          </span>
+        </div>
+        <div id="kpiHoursWorked" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">0,0h</div>
+        <p id="kpiHoursDetail" class="mt-1.5 text-xs text-slate-500">0 dias úteis registados</p>
+      </div>
+
+      <!-- KPI 2: Horas Extra -->
+      <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Horas Extra</span>
+          <span class="w-9 h-9 rounded-xl bg-amberwarm-50 border border-amberwarm-600/20 text-amberwarm-700 flex items-center justify-center font-bold text-xs">
+            +H
+          </span>
+        </div>
+        <div id="kpiOvertimeHours" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-amberwarm-700">0,0h</div>
+        <p id="kpiOvertimeDetail" class="mt-1.5 text-xs font-medium text-amberwarm-700/90">Adicional extra: 0,00 €</p>
+      </div>
+
+      <!-- KPI 3: Total Bruto Estimado -->
+      <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Bruto Estimado</span>
+          <span class="w-9 h-9 rounded-xl bg-petrol-50 border border-petrol-700/20 text-petrol-800 flex items-center justify-center font-bold text-sm">
+            €
+          </span>
+        </div>
+        <div id="kpiGrossSalary" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-petrol-800">0,00 €</div>
+        <p id="kpiGrossDetail" class="mt-1.5 text-xs text-slate-500">Base + Extra + Sub. Refeição</p>
+      </div>
+
+      <!-- KPI 4: Total Líquido Estimado -->
+      <div class="print-box bg-gradient-to-br from-surface to-leaf-50/70 rounded-2xl border border-leaf-700/30 p-5 shadow-card relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-leaf-700">Total Líquido Estimado</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-leaf-100 text-leaf-700 border border-leaf-700/20">
+            Líquido
+          </span>
+        </div>
+        <div id="kpiNetSalary" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-leaf-700">0,00 €</div>
+        <p id="kpiNetDetail" class="mt-1.5 text-xs text-slate-500">Após IRS e Segurança Social</p>
+      </div>
+    </section>
+
+    <!-- PAINEL EXPANSÍVEL DE PADRÃO SEMANAL -->
+    <section id="weeklyPatternPanel" class="hidden bg-surface rounded-2xl border border-line p-5 shadow-card no-print">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">Configuração do Padrão Semanal (Seg a Dom)</h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Defina o código de turno para cada dia da semana e aplique a uma semana ou a um intervalo de dias.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" data-quick-pattern="workweek"
+            class="quick-pattern-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-royal-50 text-royal-700 hover:bg-royal-100 border border-royal-600/20 transition">
+            Seg–Sex Manhã (M)
+          </button>
+          <button type="button" data-quick-pattern="shifts"
+            class="quick-pattern-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amberwarm-50 text-amberwarm-700 hover:bg-amberwarm-100 border border-amberwarm-600/20 transition">
+            Rotativo (M / T / N)
+          </button>
+          <button type="button" data-quick-pattern="weekendShift"
+            class="quick-pattern-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-petrol-50 text-petrol-800 hover:bg-petrol-100 border border-petrol-700/20 transition">
+            Inclui Sábado (T)
+          </button>
+        </div>
+      </div>
+
+      <div id="weekPatternSelectors" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-4"></div>
+
+      <div class="mt-4 pt-4 border-t border-line flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-wrap items-end gap-3">
+          <div>
+            <label for="patternStartDay" class="block text-[11px] font-semibold text-slate-600 mb-1">Dia Inicial</label>
+            <input id="patternStartDay" type="number" min="1" max="31" value="1"
+              class="w-20 rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+          <div>
+            <label for="patternEndDay" class="block text-[11px] font-semibold text-slate-600 mb-1">Dia Final</label>
+            <input id="patternEndDay" type="number" min="1" max="31" value="7"
+              class="w-20 rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+          <button id="applyPatternRangeBtn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white transition">
+            Preencher Intervalo
+          </button>
+          <button id="applyPatternWholeMonthBtn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-slate-200 text-slate-700 border border-line transition">
+            Aplicar a Todo o Mês
+          </button>
+        </div>
+
+        <button id="closePatternPanelBtn" type="button"
+          class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-elevated transition">
+          Fechar
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. GRELHA PRINCIPAL DE 2 COLUNAS -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUNA ESQUERDA (~8 COLUNAS: lg:col-span-8) -->
+      <div class="lg:col-span-8 space-y-6">
+
+        <!-- Cartão Calendário + 4. Barra de Ferramentas Rápida -->
+        <section class="print-box bg-surface rounded-2xl border border-line p-4 sm:p-6 shadow-card">
+          <!-- Cabeçalho do calendário e legenda -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-line">
+            <div>
+              <h2 id="calendarHeading" class="text-lg font-bold tracking-tight text-slate-900 capitalize">
+                Calendário Mensal
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Clique em qualquer dia para editar turno, horas normais, horas extra ou notas.
+              </p>
+            </div>
+
+            <!-- Legenda de turnos -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-elevated text-slate-700 border border-line">
+                <span class="font-bold">#</span> Nº Serviço (200–739, 508–509)
+              </span>
+            </div>
+          </div>
+
+          <!-- 4. Barra de ferramentas rápida sobre o calendário -->
+          <div class="my-4 p-3 rounded-xl bg-page border border-line flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <span class="font-semibold text-slate-700">Intervalo (dias):</span>
+              <input id="quickRangeStart" type="number" min="1" max="31" value="1" aria-label="Dia inicial do intervalo"
+                class="w-16 rounded-lg bg-surface border border-line px-2 py-1.5 text-xs font-semibold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+              <span class="text-slate-400">a</span>
+              <input id="quickRangeEnd" type="number" min="1" max="31" value="7" aria-label="Dia final do intervalo"
+                class="w-16 rounded-lg bg-surface border border-line px-2 py-1.5 text-xs font-semibold text-center text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+              <button id="quickFillRangeBtn" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white transition">
+                Preencher com Padrão
+              </button>
+              <button id="quickClearRangeBtn" type="button"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                Limpar Intervalo
+              </button>
+            </div>
+
+            <button id="quickOpenPatternBtn" type="button"
+              class="text-xs font-semibold text-petrol-700 hover:text-petrol-800 underline underline-offset-2">
+              Editar padrão semanal
+            </button>
+          </div>
+
+          <!-- Cabeçalho dos dias da semana (Seg a Dom) -->
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div>Seg</div>
+            <div>Ter</div>
+            <div>Qua</div>
+            <div>Qui</div>
+            <div>Sex</div>
+            <div>Sáb</div>
+            <div>Dom</div>
+          </div>
+
+          <!-- Grelha de dias -->
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </section>
+      </div>
+
+      <!-- COLUNA DIREITA (~4 COLUNAS: lg:col-span-4) -->
+      <aside class="lg:col-span-4 space-y-6">
+        <!-- 5. Estimativa Salarial Mensal (com base na escala) -->
+        <section class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-line">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Estimativa Salarial Mensal</h2>
+              <p class="text-xs text-slate-500">Cálculo automático com base na escala do mês</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-leaf-50 text-leaf-700 border border-leaf-700/20">
+              Automático
+            </span>
+          </div>
+
+          <details class="mt-3.5 rounded-xl bg-page border border-line p-3 group">
+            <summary class="cursor-pointer select-none flex items-center justify-between text-xs font-semibold text-slate-700 hover:text-slate-900 transition">
+              <span>Configurar parâmetros de cálculo</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+
+          <form id="simForm" class="mt-3.5 pt-3 border-t border-line space-y-3.5 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="baseSalaryInput" class="block font-semibold text-slate-700 mb-1">
+                  Salário Base Mensal (€)
+                </label>
+                <input id="baseSalaryInput" type="number" step="0.01" min="0"
+                  class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+              </div>
+
+              <div>
+                <label for="hourlyRateInput" class="block font-semibold text-slate-700 mb-1">
+                  Valor / Hora (€/h)
+                </label>
+                <div class="relative">
+                  <input id="hourlyRateInput" type="number" step="0.01" min="0"
+                    class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+                </div>
+                <div class="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                    <input id="autoHourlyRateCheckbox" type="checkbox" class="rounded bg-surface border-line text-petrol-700 focus:ring-petrol-700" />
+                    <span>Automático (Base / 160h)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="overtimeMultInput" class="block font-semibold text-slate-700 mb-1">
+                  Multiplicador Horas Extra
+                </label>
+                <select id="overtimeMultInput"
+                  class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700">
+                  <option value="1.25">1,25x (+25%)</option>
+                  <option value="1.5">1,50x (+50%)</option>
+                  <option value="1.75">1,75x (+75%)</option>
+                  <option value="2">2,00x (+100%)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="mealDailyInput" class="block font-semibold text-slate-700 mb-1">
+                  Sub. Alimentação / Dia (€)
+                </label>
+                <input id="mealDailyInput" type="number" step="0.01" min="0"
+                  class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="mealModeSelect" class="block font-semibold text-slate-700 mb-1">
+                  Modalidade Sub.
+                </label>
+                <select id="mealModeSelect"
+                  class="w-full rounded-xl bg-surface border border-line px-2.5 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700">
+                  <option value="card">Cartão</option>
+                  <option value="cash">Dinheiro</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="irsRateInput" class="block font-semibold text-slate-700 mb-1">
+                  Taxa IRS (%)
+                </label>
+                <input id="irsRateInput" type="number" step="0.1" min="0" max="60"
+                  class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+              </div>
+
+              <div>
+                <label for="ssRateInput" class="block font-semibold text-slate-700 mb-1">
+                  Seg. Social (%)
+                </label>
+                <input id="ssRateInput" type="number" step="0.1" min="0" max="60"
+                  class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+              </div>
+            </div>
+          </form>
+          </details>
+
+          <!-- Decomposição automática do cálculo -->
+          <div class="mt-4 pt-4 border-t border-line space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Vencimento Base</span>
+              <span id="sumBase" class="font-semibold text-slate-900">0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Sub. Alimentação (<span id="sumMealDays">0</span> dias · <span id="sumMealModeLabel">Cartão</span>)</span>
+              <span id="sumMeal" class="font-semibold text-royal-700">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Sub. Transporte</span>
+              <span id="sumTransport" class="font-semibold text-slate-800">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Prémio Disp. + Disp. Pls.</span>
+              <span id="sumDisp" class="font-semibold text-slate-800">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Horas Noturnas (<span id="sumNightHours">0:00</span>)</span>
+              <span id="sumNightPay" class="font-semibold text-amberwarm-700">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Sub. Condução</span>
+              <span id="sumCondPay" class="font-semibold text-slate-800">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Feriados / Folgas Trab.</span>
+              <span id="sumHolidayPay" class="font-semibold text-leaf-700">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Horas Extra (<span id="sumOtHours">0,0h</span>)</span>
+              <span id="sumOvertime" class="font-semibold text-amberwarm-700">+0,00 €</span>
+            </div>
+
+            <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-petrol-50 border border-petrol-700/20 text-petrol-800 font-bold">
+              <span>Total Bruto</span>
+              <span id="sumGross">0,00 €</span>
+            </div>
+
+            <div class="flex items-center justify-between text-slate-600 text-xs">
+              <span>Sujeito IRS / SS</span>
+              <span id="sumTaxable" class="font-semibold text-slate-800">0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Retenção IRS (<span id="sumIrsLabel">0,0</span>%)</span>
+              <span id="sumIrs">-0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Segurança Social (<span id="sumSsLabel">0,0</span>%)</span>
+              <span id="sumSs">-0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Seguros</span>
+              <span id="sumInsurance">-116,24 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Sindicato (2%)</span>
+              <span id="sumUnion">-19,50 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Desc. Judiciais (Penhora)</span>
+              <span id="sumJudicial">-206,57 €</span>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-line">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Conta Bancária</div>
+                <div id="sumNetSubtext" class="text-[11px] text-slate-500">+ Cartão Refeição à parte</div>
+              </div>
+              <div id="sumNet" class="text-xl font-extrabold text-leaf-700">0,00 €</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Gráfico SVG dos Últimos 6 Meses + Ações CSV / Repor / Limpar Mês -->
+        <section class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h2 class="text-base font-bold tracking-tight text-slate-900">Líquido Estimado (6 Meses)</h2>
+                <p class="text-xs text-slate-500">Evolução mensal até ao mês selecionado</p>
+              </div>
+              <span class="text-[11px] font-bold text-petrol-800 bg-petrol-50 border border-petrol-700/20 px-2 py-0.5 rounded-md">
+                SVG
+              </span>
+            </div>
+
+            <div class="w-full overflow-x-auto rounded-xl bg-page border border-line p-2">
+              <svg id="sixMonthsChart" viewBox="0 0 380 185" class="w-full h-auto min-w-[260px] select-none"
+                role="img" aria-label="Gráfico de rendimento líquido estimado dos últimos 6 meses"></svg>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-line space-y-2.5 no-print">
+            <div class="grid grid-cols-2 gap-2.5">
+              <button id="exportCsvBtn" type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>Exportar CSV</span>
+              </button>
+
+              <button id="resetDemoBtn" type="button"
+                class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-surface hover:bg-elevated text-slate-700 border border-line transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Repor Exemplo</span>
+              </button>
+            </div>
+
+            <button id="clearMonthBtn" type="button"
+              class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+              <span>Limpar Dados do Mês</span>
+            </button>
+          </div>
+        </section>
+      </aside>
+    </div>
+    </div> <!-- /#tabPanelEscala -->
+
+    <!-- ABA 1B: SALÁRIO (CÁLCULO + PENHORA + ESCALA DO MÊS ANTERIOR SÓ CONSULTA) -->
+    <section id="tabPanelSalario" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cálculo do salário -->
+        <div class="lg:col-span-5 print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-line">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Cálculo do Salário</h2>
+              <p id="salaryTabSubtitle" class="text-xs text-slate-500">Ordenado base do mês · Escala do mês anterior</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-leaf-50 text-leaf-700 border border-leaf-700/20">
+              Consulta
+            </span>
+          </div>
+
+          <div class="rounded-xl bg-page border border-line p-3.5 space-y-2 text-xs">
+            <label for="garnishmentModeSelect" class="block font-bold text-slate-700">
+              Penhora / Desconto Judicial
+            </label>
+            <select id="garnishmentModeSelect"
+              class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700">
+              <option value="none">Sem penhora</option>
+              <option value="1/6">Penhora 1/6</option>
+              <option value="1/3">Penhora 1/3</option>
+            </select>
+            <p class="text-[11px] text-slate-500">
+              Aplicada sobre o rendimento líquido penhorável (após IRS e Segurança Social).
+            </p>
+          </div>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Vencimento Base</span>
+              <span id="salBase" class="font-semibold text-slate-900">0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Sub. Alimentação (<span id="salMealDays">0</span> dias)</span>
+              <span id="salMeal" class="font-semibold text-royal-700">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Sub. Transporte</span>
+              <span id="salTransport" class="font-semibold text-slate-800">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Prémio Disp. + Disp. Pls.</span>
+              <span id="salDisp" class="font-semibold text-slate-800">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Horas Noturnas (<span id="salNightHours">0:00</span>)</span>
+              <span id="salNightPay" class="font-semibold text-amberwarm-700">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Sub. Condução</span>
+              <span id="salCondPay" class="font-semibold text-slate-800">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Feriados / Folgas Trab.</span>
+              <span id="salHolidayPay" class="font-semibold text-leaf-700">+0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-slate-600">
+              <span>Horas Extra (<span id="salOtHours">0,0h</span>)</span>
+              <span id="salOvertime" class="font-semibold text-amberwarm-700">+0,00 €</span>
+            </div>
+
+            <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-petrol-50 border border-petrol-700/20 text-petrol-800 font-bold">
+              <span>Total Bruto</span>
+              <span id="salGross">0,00 €</span>
+            </div>
+
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Retenção IRS</span>
+              <span id="salIrs">-0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Segurança Social</span>
+              <span id="salSs">-0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Seguros</span>
+              <span id="salInsurance">-0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span>Sindicato</span>
+              <span id="salUnion">-0,00 €</span>
+            </div>
+            <div class="flex items-center justify-between text-rose-600 text-xs">
+              <span id="salJudicialLabel">Penhora</span>
+              <span id="salJudicial">-0,00 €</span>
+            </div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-line">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Conta Bancária</div>
+                <div id="salNetSubtext" class="text-[11px] text-slate-500">+ Cartão Refeição à parte</div>
+              </div>
+              <div id="salNet" class="text-xl font-extrabold text-leaf-700">0,00 €</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Escala do mês anterior (apenas consulta, sem edição) -->
+        <div class="lg:col-span-7 print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-line">
+            <div>
+              <h2 id="salaryPrevCalendarHeading" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 capitalize">
+                Escala de Referência (Mês Anterior)
+              </h2>
+              <p class="text-xs text-slate-500">Cópia apenas para consulta — sem possibilidade de edição.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-elevated text-slate-700 border border-line">
+              Só leitura
+            </span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div>Seg</div>
+            <div>Ter</div>
+            <div>Qua</div>
+            <div>Qui</div>
+            <div>Sex</div>
+            <div>Sáb</div>
+            <div>Dom</div>
+          </div>
+
+          <div id="salaryPrevCalendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 2: CONTROLO DE SERVIÇOS E HORAS -->
+    <section id="tabPanelControlo" class="hidden space-y-6">
+      <!-- Filtros -->
+      <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Controlo de Serviços Realizados</h2>
+            <p class="text-xs text-slate-500">Consulte os serviços já feitos, quantas vezes foram realizados e o total de horas trabalhadas.</p>
+          </div>
+          <button id="controlResetFiltersBtn" type="button"
+            class="self-start sm:self-auto px-3 py-1.5 rounded-xl text-xs font-semibold bg-elevated hover:bg-slate-200 text-slate-700 border border-line transition">
+            Limpar Filtros
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs">
+          <div>
+            <label for="controlFilterMode" class="block font-semibold text-slate-700 mb-1">Tipo de Filtro</label>
+            <select id="controlFilterMode"
+              class="w-full rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700">
+              <option value="month">Por Mês</option>
+              <option value="range">Entre Datas</option>
+              <option value="all">Todos os Registos</option>
+            </select>
+          </div>
+
+          <div id="controlMonthWrap">
+            <label for="controlMonthInput" class="block font-semibold text-slate-700 mb-1">Mês</label>
+            <input id="controlMonthInput" type="month"
+              class="w-full rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+
+          <div id="controlStartWrap" class="hidden">
+            <label for="controlStartDate" class="block font-semibold text-slate-700 mb-1">Data Inicial</label>
+            <input id="controlStartDate" type="date"
+              class="w-full rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+
+          <div id="controlEndWrap" class="hidden">
+            <label for="controlEndDate" class="block font-semibold text-slate-700 mb-1">Data Final</label>
+            <input id="controlEndDate" type="date"
+              class="w-full rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+
+          <div class="flex items-center md:justify-end">
+            <span id="controlPeriodLabel" class="px-3 py-2 rounded-xl bg-petrol-50 border border-petrol-700/20 text-petrol-800 font-semibold text-xs">
+              —
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPIs de Controlo -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Serviços Distintos</span>
+          <div id="ctrlDistinctServices" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+          <p class="mt-1 text-xs text-slate-500">Códigos de serviço / turno diferentes</p>
+        </div>
+
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total de Vezes Feitos</span>
+          <div id="ctrlTotalCount" class="mt-2 text-2xl sm:text-3xl font-extrabold text-petrol-800">0</div>
+          <p class="mt-1 text-xs text-slate-500">Dias com serviço trabalhado no período</p>
+        </div>
+
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Horas Trabalhadas</span>
+          <div id="ctrlTotalHours" class="mt-2 text-2xl sm:text-3xl font-extrabold text-leaf-700">0,0h</div>
+          <p id="ctrlHoursBreakdown" class="mt-1 text-xs text-slate-500">0,0h normais + 0,0h extra</p>
+        </div>
+      </div>
+
+      <!-- Tabela de Serviços -->
+      <div class="print-box bg-surface rounded-2xl border border-line shadow-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Detalhe por Serviço</h3>
+          <span id="ctrlRowsBadge" class="text-[11px] font-bold text-slate-600 bg-elevated border border-line px-2.5 py-1 rounded-full">
+            0 registos
+          </span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-elevated border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Serviço / Código</th>
+                <th class="py-3 px-4">Horário (BD)</th>
+                <th class="py-3 px-4 text-right">Nº de Vezes</th>
+                <th class="py-3 px-4 text-right">Horas Normais</th>
+                <th class="py-3 px-4 text-right">Horas Extra</th>
+                <th class="py-3 px-4 text-right">Total Horas</th>
+              </tr>
+            </thead>
+            <tbody id="controlTableBody" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: DEFINIÇÕES (BASE DE DADOS DE SERVIÇOS) -->
+    <section id="tabPanelDefinicoes" class="hidden space-y-6">
+      <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Definições — Base de Dados de Serviços</h2>
+            <p class="text-xs text-slate-500">Consulte, pesquise, adicione ou edite os horários e horas de trabalho de todos os serviços.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="settingsNewServiceBtn" type="button"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white transition">
+              + Novo Serviço
+            </button>
+            <button id="settingsResetServicesBtn" type="button"
+              class="px-3 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-slate-200 text-slate-700 border border-line transition">
+              Repor BD Original
+            </button>
+          </div>
+        </div>
+
+        <!-- Formulário rápido para criar/editar serviço -->
+        <form id="settingsServiceForm" class="hidden rounded-xl bg-page border border-line p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 id="settingsFormTitle" class="text-sm font-bold text-slate-900">Adicionar / Editar Serviço</h3>
+            <button id="settingsCancelServiceBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Fechar</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-3">
+            <div>
+              <label for="svcCodeInput" class="block font-semibold text-slate-700 mb-1">Nº Serviço</label>
+              <input id="svcCodeInput" type="text" required placeholder="Ex: 251"
+                class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+            </div>
+            <div>
+              <label for="svcEntryInput" class="block font-semibold text-slate-700 mb-1">Entrada</label>
+              <input id="svcEntryInput" type="text" required placeholder="06:00"
+                class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+            </div>
+            <div>
+              <label for="svcExitInput" class="block font-semibold text-slate-700 mb-1">Saída</label>
+              <input id="svcExitInput" type="text" required placeholder="14:00"
+                class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+            </div>
+            <div>
+              <label for="svcBreakInput" class="block font-semibold text-slate-700 mb-1">Refeição</label>
+              <input id="svcBreakInput" type="text" placeholder="1:00" value="1:00"
+                class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+            </div>
+            <div>
+              <label for="svcWorkHoursInput" class="block font-semibold text-slate-700 mb-1">Horas Trab. (H:MM)</label>
+              <input id="svcWorkHoursInput" type="text" required placeholder="7:00"
+                class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+            </div>
+            <div>
+              <label for="svcOffsetInput" class="block font-semibold text-slate-700 mb-1">Dia Saída</label>
+              <select id="svcOffsetInput"
+                class="w-full rounded-xl bg-surface border border-line px-2.5 py-2 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700">
+                <option value="0">Mesmo dia</option>
+                <option value="1">+1 dia</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="submit"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-leaf-700 hover:bg-leaf-600 text-white transition">
+              Guardar Serviço
+            </button>
+          </div>
+        </form>
+
+        <!-- Barra de pesquisa -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="relative w-full sm:w-80">
+            <input id="settingsSearchInput" type="search" placeholder="Pesquisar por número ou horário (ex: 248, 4:30)..."
+              class="w-full rounded-xl bg-page border border-line px-3.5 py-2 text-xs font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+          <span id="settingsServicesCount" class="text-[11px] font-bold text-slate-600 bg-elevated border border-line px-2.5 py-1 rounded-full">
+            0 serviços
+          </span>
+        </div>
+      </div>
+
+      <!-- Tabela completa dos serviços -->
+      <div class="print-box bg-surface rounded-2xl border border-line shadow-card overflow-hidden">
+        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-elevated border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Serviço</th>
+                <th class="py-3 px-4">Entrada</th>
+                <th class="py-3 px-4">Saída</th>
+                <th class="py-3 px-4">Refeição</th>
+                <th class="py-3 px-4">Horas Trabalho</th>
+                <th class="py-3 px-4 text-center">Dia Saída</th>
+                <th class="py-3 px-4 text-right no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="settingsServicesTableBody" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE EDIÇÃO DE DIA / TURNO -->
+  <div id="editDayModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs no-print"
+    role="dialog" aria-modal="true" aria-labelledby="editDayModalTitle">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-line shadow-float overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-line bg-elevated/80">
+        <div>
+          <h3 id="editDayModalTitle" class="text-base font-bold text-slate-900 capitalize">Editar Dia</h3>
+          <p class="text-xs text-slate-500">Defina o turno, horas e notas deste dia</p>
+        </div>
+        <button id="closeEditModalBtn" type="button" aria-label="Fechar"
+          class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-surface transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="editDayForm" class="p-5 space-y-4 text-xs sm:text-sm">
+        <div class="rounded-xl bg-page border border-line p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="dayServiceNumberInput" class="text-xs font-bold text-petrol-800">
+              Número do Serviço (Base de Dados)
+            </label>
+            <span id="dayServiceStatusBadge" class="text-[11px] font-semibold text-slate-500">
+              Opcional
+            </span>
+          </div>
+          <input id="dayServiceNumberInput" list="servicesDatalist" type="text" autocapitalize="characters" maxlength="10"
+            placeholder="Ex: 200, 238, DO, DC, GRV..."
+            class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-bold text-slate-900 placeholder:text-slate-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          <datalist id="servicesDatalist"></datalist>
+          <div id="dayServicePreviewCard" class="hidden rounded-lg bg-surface border border-line px-3 py-2 text-[11px] text-slate-600 flex flex-wrap items-center justify-between gap-2"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="dayNormalHoursInput" class="block text-xs font-semibold text-slate-700">Horas Normais</label>
+              <span id="dayNormalHoursLabel" class="text-[11px] font-bold text-petrol-700"></span>
+            </div>
+            <input id="dayNormalHoursInput" type="text" inputmode="numeric" placeholder="7:55"
+              class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+
+          <div>
+            <label for="dayOvertimeHoursInput" class="block text-xs font-semibold text-slate-700 mb-1">Horas Extra</label>
+            <input id="dayOvertimeHoursInput" type="number" step="0.01" min="0" max="24"
+              class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+          </div>
+        </div>
+
+        <div>
+          <label for="dayNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Notas</label>
+          <input id="dayNotesInput" type="text" maxlength="120" placeholder="Observações, horário específico ou compensação..."
+            class="w-full rounded-xl bg-page border border-line px-3 py-2 font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-petrol-700" />
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-amberwarm-700 cursor-pointer select-none">
+          <input id="dayIsHolidayInput" type="checkbox" class="rounded bg-page border-line text-amberwarm-600 focus:ring-amberwarm-600" />
+          <span>Marcar este dia como Feriado (aplica valor/hora de Feriado Diurno e Noturno)</span>
+        </label>
+
+        <div class="flex items-center justify-between pt-3 border-t border-line">
+          <button id="clearDayBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">
+            Limpar Dia
+          </button>
+
+          <div class="flex items-center gap-2">
+            <button id="cancelEditDayBtn" type="button"
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-slate-200 text-slate-700 border border-line transition">
+              Cancelar
+            </button>
+            <button type="submit"
+              class="px-5 py-2 rounded-xl text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white transition">
+              Guardar
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO -->
+  <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs no-print"
+    role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-line p-5 shadow-float space-y-4">
+      <h3 id="confirmDialogTitle" class="text-base font-bold text-slate-900">Confirmar ação</h3>
+      <p id="confirmDialogText" class="text-xs sm:text-sm text-slate-500 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirmDialogCancel" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-slate-200 text-slate-700 border border-line transition">
+          Cancelar
+        </button>
+        <button id="confirmDialogOk" type="button"
+          class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white transition">
+          Confirmar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE IMPORTAÇÃO DE ESCALA POR FOTO (PISE / OCR) -->
+  <div id="importPhotoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs no-print"
+    role="dialog" aria-modal="true" aria-labelledby="importPhotoModalTitle">
+    <div class="w-full max-w-4xl max-h-[92vh] flex flex-col rounded-2xl bg-surface border border-line shadow-float overflow-hidden">
+      <!-- Cabeçalho -->
+      <div class="flex items-center justify-between px-5 py-4 border-b border-line bg-elevated/75 shrink-0">
+        <div>
+          <h3 id="importPhotoModalTitle" class="text-base sm:text-lg font-bold text-white">
+            Importar Escala por Foto (PISE)
+          </h3>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Carregue a captura de ecrã do calendário para ler os serviços dentro das barras coloridas e ligar à base de dados.
+          </p>
+        </div>
+        <button id="closeImportModalBtn" type="button" aria-label="Fechar"
+          class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-surface transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Corpo com scroll -->
+      <div class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <!-- Mês alvo + Carregar exemplo -->
+        <div class="flex flex-wrap items-end justify-between gap-3 rounded-xl bg-page border border-line p-3.5">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label for="importTargetMonth" class="block text-[11px] font-semibold text-slate-400 mb-1">Mês da Escala</label>
+              <select id="importTargetMonth"
+                class="rounded-xl bg-surface border border-line px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-royal-600">
+                <option value="0">Janeiro</option>
+                <option value="1">Fevereiro</option>
+                <option value="2">Março</option>
+                <option value="3">Abril</option>
+                <option value="4">Maio</option>
+                <option value="5">Junho</option>
+                <option value="6">Julho</option>
+                <option value="7">Agosto</option>
+                <option value="8">Setembro</option>
+                <option value="9">Outubro</option>
+                <option value="10">Novembro</option>
+                <option value="11">Dezembro</option>
+              </select>
+            </div>
+            <div>
+              <label for="importTargetYear" class="block text-[11px] font-semibold text-slate-400 mb-1">Ano</label>
+              <input id="importTargetYear" type="number" min="2020" max="2035"
+                class="w-24 rounded-xl bg-surface border border-line px-3 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-royal-600" />
+            </div>
+          </div>
+
+          <button id="loadPiseSampleBtn" type="button"
+            class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amberwarm-50 hover:bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-600/30 transition">
+            Carregar Exemplo da Foto (Dez 2026)
+          </button>
+        </div>
+
+        <!-- Zona de upload / drag & drop / colar -->
+        <div id="importDropZone"
+          class="relative rounded-2xl border-2 border-dashed border-line hover:border-royal-600 bg-page/80 p-6 text-center transition cursor-pointer">
+          <input id="importImageInput" type="file" accept="image/*" class="hidden" />
+          <div class="mx-auto w-11 h-11 rounded-xl bg-royal-50 text-royal-700 border border-royal-600/25 flex items-center justify-center mb-2.5">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+          </div>
+          <p class="font-semibold text-slate-100">Clique para escolher a foto, arraste para aqui ou prima <span class="text-royal-700">Ctrl+V</span></p>
+          <p class="text-[11px] text-slate-400 mt-1">
+            Suporta capturas do portal PISE (barras azuis = serviço/FO/FE, vermelhas = DO, verdes = DC, laranja = EP).
+          </p>
+        </div>
+
+        <!-- Pré-visualização e botão de leitura -->
+        <div id="importPreviewWrapper" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="importFileName" class="text-xs font-semibold text-slate-300 truncate max-w-xs">imagem.jpg</span>
+            <div class="flex items-center gap-2">
+              <button id="runOcrBtn" type="button"
+                class="px-4 py-2 rounded-xl text-xs font-semibold bg-royal-600 hover:bg-royal-700 text-white transition inline-flex items-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+                <span>Ler Serviços da Foto</span>
+              </button>
+              <button id="clearImportImageBtn" type="button"
+                class="px-3 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-slate-800 text-slate-300 border border-line transition">
+                Limpar Foto
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-line bg-black/40 max-h-64 flex items-center justify-center">
+            <img id="importPreviewImg" alt="Pré-visualização da escala" class="max-h-64 w-auto object-contain" />
+          </div>
+
+          <!-- Estado do processamento OCR -->
+          <div id="importOcrStatus" class="hidden rounded-xl bg-elevated border border-line p-3 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="importOcrStatusText" class="font-semibold text-slate-200">A analisar imagem...</span>
+              <span id="importOcrPercent" class="font-bold text-petrol-800">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-page overflow-hidden">
+              <div id="importOcrProgressBar" class="h-full bg-petrol-700 transition-all duration-150" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela de revisão editável -->
+        <div id="importReviewSection" class="hidden space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">Revisão dos Dias Detetados</h4>
+              <p class="text-[11px] text-slate-400">Pode corrigir qualquer número de serviço ou código antes de aplicar ao calendário.</p>
+            </div>
+            <span id="importDetectedCount" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-petrol-50 text-petrol-800 border border-petrol-700/25">
+              0 dias
+            </span>
+          </div>
+
+          <div class="overflow-x-auto max-h-72 overflow-y-auto rounded-xl border border-line">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="sticky top-0 bg-elevated border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <tr>
+                  <th class="py-2 px-3">Dia</th>
+                  <th class="py-2 px-3">Cor</th>
+                  <th class="py-2 px-3">Serviço / Código</th>
+                  <th class="py-2 px-3">Ligação BD</th>
+                  <th class="py-2 px-3 text-right">Horas</th>
+                </tr>
+              </thead>
+              <tbody id="importReviewBody" class="divide-y divide-line/60 bg-page/60"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rodapé -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 border-t border-line bg-elevated/75 shrink-0">
+        <span class="text-[11px] text-slate-400">
+          Folgas (<strong class="text-rose-400">DO</strong>, <strong class="text-emerald-400">DC</strong>, <strong class="text-sky-400">FO</strong>) = 0h · Férias (<strong class="text-slate-200">FE</strong>) = 8h · Serviços ligam à BD automaticamente.
+        </span>
+        <div class="flex items-center gap-2">
+          <button id="cancelImportModalBtn" type="button"
+            class="px-4 py-2 rounded-xl text-xs font-semibold bg-surface hover:bg-slate-800 text-slate-200 border border-line transition">
+            Cancelar
+          </button>
+          <button id="applyImportBtn" type="button" disabled
+            class="px-5 py-2 rounded-xl text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 transition">
+            Aplicar ao Calendário
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * ESCALA & CONTROLO SALARIAL (PT-PT)
+     * Aplicação autocontida num único ficheiro HTML com persistência local,
+     * base de dados de serviços, cálculo salarial e exportação CSV.
+     * =========================================================================
+     */
+
+    const STORAGE_KEYS = {
+      ENTRIES: 'escala_salarial_entries_v3',
+      SETTINGS: 'escala_salarial_settings_v2',
+      PATTERN: 'escala_salarial_pattern_v2',
+      SERVICES: 'escala_salarial_services_v1',
+    };
+
+    /**
+     * Base de dados de serviços (Serviço, Entrada, Saída, Ref., Horas Trabalho, Dia Saída)
+     */
+    const SERVICE_DATABASE = {
+      '200': { service: '200', entry: '4:30', exit: '13:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '201': { service: '201', entry: '4:40', exit: '10:40', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '202': { service: '202', entry: '4:45', exit: '10:45', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '203': { service: '203', entry: '4:45', exit: '10:45', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '204': { service: '204', entry: '4:50', exit: '12:50', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '205': { service: '205', entry: '5:00', exit: '13:00', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '206': { service: '206', entry: '5:00', exit: '13:00', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '207': { service: '207', entry: '5:25', exit: '11:25', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '208': { service: '208', entry: '5:30', exit: '15:00', breakTime: '1:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '209': { service: '209', entry: '5:30', exit: '14:15', breakTime: '1:00', workHours: 7.75, workHoursLabel: '7:45', exitDayOffset: 0 },
+      '210': { service: '210', entry: '5:45', exit: '11:45', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '211': { service: '211', entry: '5:45', exit: '14:50', breakTime: '1:15', workHours: 7.833333333333333, workHoursLabel: '7:50', exitDayOffset: 0 },
+      '212': { service: '212', entry: '6:00', exit: '12:00', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '213': { service: '213', entry: '6:00', exit: '14:00', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '214': { service: '214', entry: '6:10', exit: '15:15', breakTime: '1:05', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '215': { service: '215', entry: '6:10', exit: '14:40', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '216': { service: '216', entry: '6:15', exit: '15:15', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '217': { service: '217', entry: '6:20', exit: '14:30', breakTime: '1:00', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 0 },
+      '218': { service: '218', entry: '6:20', exit: '15:00', breakTime: '1:40', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '219': { service: '219', entry: '6:30', exit: '15:10', breakTime: '1:40', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '220': { service: '220', entry: '6:30', exit: '15:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '221': { service: '221', entry: '6:30', exit: '15:45', breakTime: '1:30', workHours: 7.75, workHoursLabel: '7:45', exitDayOffset: 0 },
+      '222': { service: '222', entry: '7:20', exit: '15:40', breakTime: '1:00', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 0 },
+      '223': { service: '223', entry: '8:10', exit: '16:50', breakTime: '1:00', workHours: 7.666666666666667, workHoursLabel: '7:40', exitDayOffset: 0 },
+      '224': { service: '224', entry: '9:20', exit: '18:55', breakTime: '2:00', workHours: 7.583333333333333, workHoursLabel: '7:35', exitDayOffset: 0 },
+      '225': { service: '225', entry: '12:00', exit: '21:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '226': { service: '226', entry: '12:00', exit: '21:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '227': { service: '227', entry: '12:20', exit: '18:20', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '228': { service: '228', entry: '12:35', exit: '20:35', breakTime: '1:00', workHours: 7.583333333333333, workHoursLabel: '7:35', exitDayOffset: 0 },
+      '229': { service: '229', entry: '14:40', exit: '20:40', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '230': { service: '230', entry: '12:00', exit: '21:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '231': { service: '231', entry: '13:50', exit: '21:45', breakTime: '1:00', workHours: 6.916666666666667, workHoursLabel: '6:55', exitDayOffset: 0 },
+      '232': { service: '232', entry: '14:00', exit: '22:20', breakTime: '1:00', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 0 },
+      '233': { service: '233', entry: '14:00', exit: '22:30', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '234': { service: '234', entry: '12:55', exit: '18:55', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '235': { service: '235', entry: '15:10', exit: '21:10', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '236': { service: '236', entry: '15:15', exit: '21:15', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '237': { service: '237', entry: '16:30', exit: '22:30', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '238': { service: '238', entry: '16:25', exit: '0:25', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 1 },
+      '239': { service: '239', entry: '16:30', exit: '0:30', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 1 },
+      '240': { service: '240', entry: '16:30', exit: '0:40', breakTime: '1:00', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 1 },
+      '241': { service: '241', entry: '18:53', exit: '0:53', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '242': { service: '242', entry: '16:30', exit: '0:45', breakTime: '1:00', workHours: 7.25, workHoursLabel: '7:15', exitDayOffset: 1 },
+      '243': { service: '243', entry: '16:50', exit: '2:05', breakTime: '1:15', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '244': { service: '244', entry: '16:35', exit: '1:00', breakTime: '1:05', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 1 },
+      '245': { service: '245', entry: '16:50', exit: '2:20', breakTime: '1:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '246': { service: '246', entry: '17:00', exit: '2:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '247': { service: '247', entry: '17:00', exit: '2:20', breakTime: '1:20', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '248': { service: '248', entry: '17:40', exit: '2:35', breakTime: '1:00', workHours: 7.916666666666667, workHoursLabel: '7:55', exitDayOffset: 1 },
+      '249': { service: '249', entry: '18:00', exit: '2:35', breakTime: '1:05', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 1 },
+      '250': { service: '250', entry: '18:10', exit: '2:30', breakTime: '1:00', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 1 },
+      '258': { service: '258', entry: '4:30', exit: '13:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '260': { service: '260', entry: '6:00', exit: '15:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '263': { service: '263', entry: '15:00', exit: '0:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '600': { service: '600', entry: '4:30', exit: '13:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '603': { service: '603', entry: '4:40', exit: '12:40', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '604': { service: '604', entry: '4:45', exit: '13:20', breakTime: '1:00', workHours: 7.583333333333333, workHoursLabel: '7:35', exitDayOffset: 0 },
+      '605': { service: '605', entry: '5:00', exit: '11:00', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '606': { service: '606', entry: '5:00', exit: '12:30', breakTime: '1:00', workHours: 6.5, workHoursLabel: '6:30', exitDayOffset: 0 },
+      '607': { service: '607', entry: '5:25', exit: '14:00', breakTime: '1:00', workHours: 7.583333333333333, workHoursLabel: '7:35', exitDayOffset: 0 },
+      '608': { service: '608', entry: '5:25', exit: '13:35', breakTime: '1:00', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 0 },
+      '609': { service: '609', entry: '5:40', exit: '13:50', breakTime: '1:00', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 0 },
+      '610': { service: '610', entry: '5:45', exit: '14:15', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '611': { service: '611', entry: '5:45', exit: '14:45', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '612': { service: '612', entry: '8:00', exit: '16:30', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '613': { service: '613', entry: '8:00', exit: '16:05', breakTime: '1:00', workHours: 7.083333333333333, workHoursLabel: '7:05', exitDayOffset: 0 },
+      '614': { service: '614', entry: '8:30', exit: '17:00', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '615': { service: '615', entry: '8:30', exit: '17:10', breakTime: '1:00', workHours: 7.666666666666667, workHoursLabel: '7:40', exitDayOffset: 0 },
+      '616': { service: '616', entry: '8:30', exit: '17:25', breakTime: '1:00', workHours: 7.916666666666667, workHoursLabel: '7:55', exitDayOffset: 0 },
+      '617': { service: '617', entry: '11:30', exit: '20:00', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '618': { service: '618', entry: '13:30', exit: '22:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '619': { service: '619', entry: '13:20', exit: '19:20', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '620': { service: '620', entry: '13:40', exit: '21:15', breakTime: '1:00', workHours: 6.583333333333333, workHoursLabel: '6:35', exitDayOffset: 0 },
+      '621': { service: '621', entry: '13:55', exit: '23:05', breakTime: '1:10', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '622': { service: '622', entry: '14:00', exit: '22:30', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '623': { service: '623', entry: '14:40', exit: '0:40', breakTime: '2:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '624': { service: '624', entry: '15:30', exit: '0:00', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 1 },
+      '625': { service: '625', entry: '16:00', exit: '1:00', breakTime: '1:00', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 1 },
+      '626': { service: '626', entry: '16:15', exit: '0:30', breakTime: '1:00', workHours: 7.25, workHoursLabel: '7:15', exitDayOffset: 1 },
+      '627': { service: '627', entry: '17:00', exit: '0:40', breakTime: '1:00', workHours: 6.666666666666667, workHoursLabel: '6:40', exitDayOffset: 1 },
+      '628': { service: '628', entry: '17:20', exit: '2:35', breakTime: '1:15', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '629': { service: '629', entry: '17:30', exit: '0:40', breakTime: '1:00', workHours: 6.166666666666667, workHoursLabel: '6:10', exitDayOffset: 1 },
+      '630': { service: '630', entry: '17:45', exit: '2:30', breakTime: '1:00', workHours: 7.75, workHoursLabel: '7:45', exitDayOffset: 1 },
+      '631': { service: '631', entry: '17:40', exit: '2:40', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '632': { service: '632', entry: '18:00', exit: '2:20', breakTime: '1:00', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 1 },
+      '633': { service: '633', entry: '18:30', exit: '2:10', breakTime: '1:00', workHours: 6.666666666666667, workHoursLabel: '6:40', exitDayOffset: 1 },
+      '634': { service: '634', entry: '20:10', exit: '2:10', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '635': { service: '635', entry: '20:25', exit: '2:25', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '636': { service: '636', entry: '5:00', exit: '14:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '637': { service: '637', entry: '13:30', exit: '22:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '638': { service: '638', entry: '8:00', exit: '17:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '639': { service: '639', entry: '9:00', exit: '18:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '640': { service: '640', entry: '12:00', exit: '21:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '641': { service: '641', entry: '15:00', exit: '0:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '642': { service: '642', entry: '17:30', exit: '2:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '700': { service: '700', entry: '4:30', exit: '13:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '701': { service: '701', entry: '4:30', exit: '10:30', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '702': { service: '702', entry: '4:30', exit: '10:30', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '703': { service: '703', entry: '4:45', exit: '13:35', breakTime: '1:00', workHours: 7.833333333333333, workHoursLabel: '7:50', exitDayOffset: 0 },
+      '704': { service: '704', entry: '4:50', exit: '13:15', breakTime: '1:00', workHours: 7.416666666666667, workHoursLabel: '7:25', exitDayOffset: 0 },
+      '705': { service: '705', entry: '4:58', exit: '10:58', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '706': { service: '706', entry: '5:00', exit: '11:00', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '707': { service: '707', entry: '5:00', exit: '11:00', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '708': { service: '708', entry: '5:25', exit: '11:25', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '709': { service: '709', entry: '7:40', exit: '16:15', breakTime: '1:00', workHours: 7.583333333333333, workHoursLabel: '7:35', exitDayOffset: 0 },
+      '710': { service: '710', entry: '7:45', exit: '13:45', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '711': { service: '711', entry: '10:10', exit: '16:10', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '712': { service: '712', entry: '10:25', exit: '16:25', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '713': { service: '713', entry: '10:50', exit: '19:00', breakTime: '1:00', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 0 },
+      '714': { service: '714', entry: '10:45', exit: '16:45', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '715': { service: '715', entry: '11:20', exit: '17:20', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '716': { service: '716', entry: '11:45', exit: '19:00', breakTime: '1:00', workHours: 6.25, workHoursLabel: '6:15', exitDayOffset: 0 },
+      '717': { service: '717', entry: '12:30', exit: '20:50', breakTime: '1:00', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 0 },
+      '718': { service: '718', entry: '13:30', exit: '22:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '719': { service: '719', entry: '13:25', exit: '21:35', breakTime: '1:00', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 0 },
+      '720': { service: '720', entry: '14:45', exit: '22:00', breakTime: '1:00', workHours: 6.25, workHoursLabel: '6:15', exitDayOffset: 0 },
+      '721': { service: '721', entry: '14:45', exit: '21:45', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '722': { service: '722', entry: '16:05', exit: '0:00', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '723': { service: '723', entry: '16:20', exit: '0:00', breakTime: '1:00', workHours: 6.666666666666667, workHoursLabel: '6:40', exitDayOffset: 1 },
+      '724': { service: '724', entry: '16:35', exit: '0:50', breakTime: '1:00', workHours: 7.25, workHoursLabel: '7:15', exitDayOffset: 1 },
+      '725': { service: '725', entry: '17:15', exit: '2:10', breakTime: '1:00', workHours: 7.916666666666667, workHoursLabel: '7:55', exitDayOffset: 1 },
+      '726': { service: '726', entry: '17:25', exit: '2:25', breakTime: '1:02', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '727': { service: '727', entry: '18:00', exit: '2:00', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 1 },
+      '728': { service: '728', entry: '18:05', exit: '2:30', breakTime: '1:00', workHours: 7.583333333333333, workHoursLabel: '7:35', exitDayOffset: 1 },
+      '729': { service: '729', entry: '18:25', exit: '2:25', breakTime: '1:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 1 },
+      '730': { service: '730', entry: '20:00', exit: '2:00', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '731': { service: '731', entry: '20:10', exit: '2:10', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '732': { service: '732', entry: '20:30', exit: '2:30', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '733': { service: '733', entry: '20:40', exit: '2:40', breakTime: '0:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '734': { service: '734', entry: '4:30', exit: '13:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '735': { service: '735', entry: '15:00', exit: '0:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '736': { service: '736', entry: '7:00', exit: '16:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '737': { service: '737', entry: '10:00', exit: '19:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '738': { service: '738', entry: '13:30', exit: '22:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '739': { service: '739', entry: '17:30', exit: '2:30', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '508': { service: '508', entry: '11:00', exit: '20:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '509': { service: '509', entry: '11:00', exit: '20:00', breakTime: '1:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      'DO': { service: 'DO', entry: '—', exit: '—', breakTime: '0:00', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Descanso Obrigatório' },
+      'DC': { service: 'DC', entry: '—', exit: '—', breakTime: '0:00', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Descanso Complementar' },
+      'GRV': { service: 'GRV', entry: '—', exit: '—', breakTime: '0:00', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Greve' },
+    };
+
+    const SHIFT_CATALOG = {
+      M: { code: 'M', name: 'Manhã', normalHours: 8, meal: true },
+      T: { code: 'T', name: 'Tarde', normalHours: 8, meal: true },
+      N: { code: 'N', name: 'Noite', normalHours: 8, meal: true },
+      F: { code: 'F', name: 'Folga', normalHours: 0, meal: false },
+      DO: { code: 'DO', name: 'Descanso Obrigatório', normalHours: 0, meal: false },
+      DC: { code: 'DC', name: 'Descanso Complementar', normalHours: 0, meal: false },
+      FE: { code: 'FE', name: 'Férias', normalHours: 8, meal: false },
+      CUSTOM: { code: 'CUSTOM', name: 'Personalizado', normalHours: 8, meal: true },
+    };
+
+    const DEFAULT_SETTINGS = {
+      baseSalary: 1140.00,
+      hourlyRate: 7.13,
+      autoHourlyRate: true,
+      overtimeMultiplier: 1.5,
+      mealDaily: 10.00,
+      mealMode: 'card', // 'card' | 'cash'
+      irsRate: 0.0,
+      ssRate: 11.0,
+      garnishmentMode: 'none', // 'none' | '1/6' | '1/3'
+      // Valores exatos afinados pelo recibo MTS Novembro 2026
+      transportDaily: 1.94,
+      dispDaily: 3.14,
+      dispPlusDaily: 1.73,
+      nightHourlyRate: 1.64,
+      condDaily: 10.00,
+      holidayDayRate: 9.26,
+      holidayNightRate: 11.57,
+      insuranceMonthly: 116.24,
+      unionRate: 2.0,
+      judicialMonthly: 206.57,
+    };
+
+    const WEEKDAY_NAMES_PT = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+    const fmtEur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+    const fmtHours = new Intl.NumberFormat('pt-PT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmtMonthYear = new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' });
+    const fmtShortMonth = new Intl.DateTimeFormat('pt-PT', { month: 'short' });
+    const fmtFullDate = new Intl.DateTimeFormat('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    const nowInit = new Date();
+    const appState = {
+      year: nowInit.getFullYear(),
+      month: nowInit.getMonth(),
+      entries: {},
+      settings: { ...DEFAULT_SETTINGS },
+      weekPattern: ['M', 'M', 'N', 'T', 'M', 'F', 'F'],
+      activeDateKey: null,
+      pendingConfirm: null,
+      activeTab: 'escala',
+    };
+
+    function toDateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    /**
+     * Calcula minutos de sobreposição com a janela noturna (22:00 - 07:00)
+     */
+    function parseTimeToMinutes(hhmm) {
+      const [h, m] = String(hhmm || '0:00').split(':').map(Number);
+      return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function computeNightHoursForService(svc) {
+      if (!svc) return 0;
+      const start = parseTimeToMinutes(svc.entry);
+      let end = parseTimeToMinutes(svc.exit);
+      if (svc.exitDayOffset > 0 || end <= start) end += 1440;
+
+      const nightWindows = [
+        [0, 7 * 60],
+        [22 * 60, 31 * 60],
+      ];
+
+      let nightMins = 0;
+      for (const [wStart, wEnd] of nightWindows) {
+        const overlap = Math.max(0, Math.min(end, wEnd) - Math.max(start, wStart));
+        nightMins += overlap;
+      }
+      return nightMins / 60;
+    }
+
+    function formatHoursToHHMM(hours) {
+      const totalMins = Math.round(Math.max(0, hours) * 60);
+      const h = Math.floor(totalMins / 60);
+      const m = totalMins % 60;
+      return `${h}:${String(m).padStart(2, '0')}`;
+    }
+
+    function parseHHMMOrDecimalToHours(value) {
+      const raw = String(value || '').trim().replace(',', '.');
+      if (!raw) return 0;
+      if (raw.includes(':')) {
+        const [hPart, mPart] = raw.split(':');
+        const h = Math.max(0, Number(hPart) || 0);
+        const m = Math.max(0, Math.min(59, Number(mPart) || 0));
+        return h + m / 60;
+      }
+      return Math.max(0, Number(raw) || 0);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function notify(message, variant = 'info') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+
+      const styles = {
+        success: 'bg-leaf-700 text-white border-leaf-600',
+        warn: 'bg-amberwarm-600 text-white border-amberwarm-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700',
+      };
+
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-float text-xs sm:text-sm font-medium transition-all duration-200 ${styles[variant] || styles.info}`;
+      el.textContent = message;
+      stack.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 200);
+      }, 2600);
+    }
+
+    function askConfirm(title, message, onYes) {
+      appState.pendingConfirm = onYes;
+      document.getElementById('confirmDialogTitle').textContent = title;
+      document.getElementById('confirmDialogText').textContent = message;
+      const dialog = document.getElementById('confirmDialog');
+      dialog.classList.remove('hidden');
+      dialog.classList.add('flex');
+    }
+
+    function hideConfirm() {
+      appState.pendingConfirm = null;
+      const dialog = document.getElementById('confirmDialog');
+      dialog.classList.add('hidden');
+      dialog.classList.remove('flex');
+    }
+
+    /**
+     * Gera escala de exemplo para o mês atual e meses anteriores/seguinte
+     */
+    function buildDemoEntries() {
+      return {};
+    }
+
+    function loadStorage() {
+      try {
+        const sRaw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (sRaw) appState.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(sRaw) };
+      } catch (e) {
+        console.warn('Erro ao ler definições:', e);
+      }
+
+      // Guardar cópia original da BD de serviços para reposição
+      if (!window.__DEFAULT_SERVICES__) {
+        window.__DEFAULT_SERVICES__ = JSON.parse(JSON.stringify(SERVICE_DATABASE));
+      }
+
+      try {
+        const svcRaw = localStorage.getItem(STORAGE_KEYS.SERVICES);
+        if (svcRaw) {
+          const parsed = JSON.parse(svcRaw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(SERVICE_DATABASE).forEach((k) => delete SERVICE_DATABASE[k]);
+            Object.assign(SERVICE_DATABASE, parsed);
+          }
+        }
+      } catch (e) {
+        console.warn('Erro ao ler base de dados de serviços:', e);
+      }
+
+      try {
+        const eRaw = localStorage.getItem(STORAGE_KEYS.ENTRIES);
+        if (eRaw) {
+          appState.entries = JSON.parse(eRaw);
+        } else {
+          appState.entries = buildDemoEntries();
+          saveEntries();
+        }
+      } catch (e) {
+        appState.entries = buildDemoEntries();
+      }
+
+      if (appState.settings.autoHourlyRate) {
+        appState.settings.hourlyRate = Number(((Number(appState.settings.baseSalary) || 0) / 160).toFixed(2));
+      }
+    }
+
+    function saveEntries() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(appState.entries));
+      } catch (e) {
+        notify('Erro ao guardar a escala no navegador.', 'error');
+      }
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appState.settings));
+      } catch (e) {
+        notify('Erro ao guardar os parâmetros salariais.', 'error');
+      }
+    }
+
+    function savePattern() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.PATTERN, JSON.stringify(appState.weekPattern));
+      } catch (e) {
+        console.warn('Erro ao guardar padrão:', e);
+      }
+    }
+
+    function getServiceRecord(serviceCode) {
+      const clean = String(serviceCode || '').trim();
+      return SERVICE_DATABASE[clean] || SERVICE_DATABASE[clean.toUpperCase()] || null;
+    }
+
+    function inferShiftTypeFromService(svc) {
+      if (!svc) return 'M';
+      if (svc.service === 'DO' || svc.service === 'DC') return 'F';
+      if (svc.exitDayOffset > 0 || svc.workHoursLabel.endsWith(':00') && Number(svc.entry.split(':')[0]) >= 18) {
+        return 'N';
+      }
+      const startHour = Number(String(svc.entry || '0:00').split(':')[0]) || 0;
+      if (svc.exitDayOffset > 0 || startHour >= 18) return 'N';
+      if (startHour >= 12) return 'T';
+      return 'M';
+    }
+
+    function populateServicesDatalist() {
+      const dl = document.getElementById('servicesDatalist');
+      if (!dl) return;
+      dl.innerHTML = Object.keys(SERVICE_DATABASE)
+        .sort((a, b) => {
+          const na = Number(a), nb = Number(b);
+          if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+          return a.localeCompare(b);
+        })
+        .map((code) => {
+          const s = SERVICE_DATABASE[code];
+          const lbl = s.label ? s.label : `${s.entry}–${s.exit} (${s.workHoursLabel}h${s.exitDayOffset ? ' +1d' : ''})`;
+          return `<option value="${escapeHtml(code)}" label="${escapeHtml(lbl)}"></option>`;
+        })
+        .join('');
+    }
+
+    function updateDayServicePreview(rawServiceValue) {
+      const badge = document.getElementById('dayServiceStatusBadge');
+      const card = document.getElementById('dayServicePreviewCard');
+      if (!badge || !card) return;
+
+      const clean = String(rawServiceValue || '').trim();
+      if (!clean) {
+        badge.textContent = 'Opcional';
+        badge.className = 'text-[11px] font-semibold text-slate-400';
+        card.classList.add('hidden');
+        card.innerHTML = '';
+        return;
+      }
+
+      const svc = getServiceRecord(clean);
+      if (svc) {
+        badge.textContent = 'Encontrado na BD';
+        badge.className = 'text-[11px] font-bold text-leaf-700';
+        card.classList.remove('hidden');
+        card.innerHTML = `
+          <span><strong class="text-white">Serviço ${escapeHtml(svc.service)}</strong> · ${escapeHtml(svc.entry)} → ${escapeHtml(svc.exit)}${svc.exitDayOffset ? ' <span class="text-amberwarm-700 font-bold">(+1 dia)</span>' : ''}</span>
+          <span class="text-petrol-800 font-semibold">Ref. ${escapeHtml(svc.breakTime)} · Trab. ${escapeHtml(svc.workHoursLabel)}</span>
+        `;
+      } else {
+        badge.textContent = 'Não consta na BD';
+        badge.className = 'text-[11px] font-bold text-amberwarm-700';
+        card.classList.remove('hidden');
+        card.innerHTML = `
+          <span>Código <strong class="text-white">${escapeHtml(clean)}</strong> sem correspondência exata na BD — será guardado como código personalizado.</span>
+        `;
+      }
+    }
+
+    function getDisplayShiftCode(entry) {
+      if (!entry) return '';
+      if (entry.serviceNumber) {
+        return String(entry.serviceNumber).trim();
+      }
+      if (entry.code === 'CUSTOM') {
+        return (entry.customCode || 'P').toUpperCase();
+      }
+      return entry.code || 'M';
+    }
+
+    function getShiftBadgeStyle(code, hasService = false) {
+      if (code === 'DO') {
+        return 'bg-rose-50 text-rose-700 border-rose-200';
+      }
+      if (code === 'DC') {
+        return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      }
+      if (code === 'GRV') {
+        return 'bg-amberwarm-100 text-amberwarm-700 border-amberwarm-600/40';
+      }
+      if (hasService) {
+        return 'bg-elevated text-petrol-800 border-petrol-700/40';
+      }
+      switch (code) {
+        case 'M':
+          return 'bg-royal-50 text-royal-700 border-royal-600/30';
+        case 'T':
+          return 'bg-petrol-50 text-petrol-800 border-petrol-700/30';
+        case 'N':
+          return 'bg-amberwarm-50 text-amberwarm-700 border-amberwarm-600/30';
+        case 'F':
+          return 'bg-leaf-50 text-leaf-700 border-leaf-700/30';
+        case 'FE':
+          return 'bg-slate-800 text-slate-300 border-slate-700';
+        default:
+          return 'bg-petrol-50 text-petrol-800 border-petrol-700/30';
+      }
+    }
+
+    /**
+     * Calcula horas, dias, resumo por tipo de turno e valores salariais de um mês
+     * alinhado com as colunas e totais do SimVencimento.xlsx
+     */
+    function computeMonthMetrics(year, month) {
+      const prevDate = new Date(year, month - 1, 1);
+      const serviceYear = prevDate.getFullYear();
+      const serviceMonth = prevDate.getMonth();
+      const daysInMonth = new Date(serviceYear, serviceMonth + 1, 0).getDate();
+      const cfg = appState.settings;
+
+      const effectiveHourly = cfg.autoHourlyRate
+        ? (Number(cfg.baseSalary) || 0) / 160
+        : (Number(cfg.hourlyRate) || 0);
+
+      const otMult = Number(cfg.overtimeMultiplier) || 1.5;
+      const mealDaily = Number(cfg.mealDaily) || 0;
+      const transportDaily = Number(cfg.transportDaily ?? 1.94);
+      const dispDaily = Number(cfg.dispDaily ?? 3.14);
+      const dispPlusDaily = Number(cfg.dispPlusDaily ?? 1.73);
+      const nightHourlyRate = Number(cfg.nightHourlyRate ?? 1.64);
+      const condDaily = Number(cfg.condDaily ?? 10.00);
+      const holidayDayRate = Number(cfg.holidayDayRate ?? 9.26);
+      const holidayNightRate = Number(cfg.holidayNightRate ?? 11.57);
+      const insuranceMonthly = Number(cfg.insuranceMonthly ?? 116.24);
+      const unionRate = Number(cfg.unionRate ?? 2.0) / 100;
+      const judicialMonthly = Number(cfg.judicialMonthly ?? 206.57);
+      let totalNormalHours = 0;
+      let totalOvertimeHours = 0;
+      let totalNightHours = 0;
+      let workedDaysCount = 0;
+      let mealDaysCount = 0;
+      let transportTotal = 0;
+      let dispTotal = 0;
+      let nightPayTotal = 0;
+      let condPayTotal = 0;
+      let holidayPayTotal = 0;
+      let strikeDaysCount = 0;
+      let anyRecordInMonth = false;
+
+      const groups = {
+        M: { code: 'M', label: 'M — Manhã', days: 0, normalHours: 0, overtimeHours: 0, value: 0 },
+        T: { code: 'T', label: 'T — Tarde', days: 0, normalHours: 0, overtimeHours: 0, value: 0 },
+        N: { code: 'N', label: 'N — Noite', days: 0, normalHours: 0, overtimeHours: 0, value: 0 },
+        F: { code: 'F', label: 'F — Folga', days: 0, normalHours: 0, overtimeHours: 0, value: 0 },
+        FE: { code: 'FE', label: 'FE — Férias', days: 0, normalHours: 0, overtimeHours: 0, value: 0 },
+        CUSTOM: { code: 'CUSTOM', label: 'Personalizado', days: 0, normalHours: 0, overtimeHours: 0, value: 0 },
+      };
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(serviceYear, serviceMonth, d);
+        const entry = appState.entries[key];
+        if (!entry) continue;
+
+        anyRecordInMonth = true;
+        const svc = entry.serviceNumber ? getServiceRecord(entry.serviceNumber) : null;
+        const isStrike = String(entry.serviceNumber || entry.code || '').trim().toUpperCase() === 'GRV';
+        if (isStrike) {
+          strikeDaysCount += 1;
+          continue;
+        }
+        const normH = Math.max(0, Number(entry.normalHours) || 0);
+        const otH = Math.max(0, Number(entry.overtimeHours) || 0);
+        const typeKey = svc
+          ? inferShiftTypeFromService(svc)
+          : (SHIFT_CATALOG[entry.code] ? entry.code : 'CUSTOM');
+
+        const grp = groups[typeKey];
+        grp.days += 1;
+        grp.normalHours += normH;
+        grp.overtimeHours += otH;
+
+        const isWorkingShift = typeKey !== 'F' && typeKey !== 'FE';
+        let rowAddons = 0;
+
+        if (isWorkingShift && (normH > 0 || otH > 0)) {
+          workedDaysCount += 1;
+          mealDaysCount += 1;
+
+          // Sub. Transporte (exceto serviço 263 que no Excel tem 0,00 €)
+          const rowTransport = entry.serviceNumber === '263' ? 0 : transportDaily;
+          transportTotal += rowTransport;
+          dispTotal += dispDaily + dispPlusDaily;
+          condPayTotal += condDaily;
+          rowAddons += rowTransport + dispDaily + dispPlusDaily + condDaily;
+
+          // Horas noturnas (22:00 - 07:00)
+          const rowNightH = svc ? computeNightHoursForService(svc) : (typeKey === 'N' ? 4 : 0);
+          totalNightHours += rowNightH;
+          const rowNightPay = rowNightH * nightHourlyRate;
+          nightPayTotal += rowNightPay;
+          rowAddons += rowNightPay;
+
+          // Feriado diurno / noturno
+          if (entry.isHoliday) {
+            const holDayH = Math.max(0, normH - rowNightH);
+            const rowHolPay = (holDayH * holidayDayRate) + (rowNightH * holidayNightRate);
+            holidayPayTotal += rowHolPay;
+            rowAddons += rowHolPay;
+          }
+        }
+
+        totalNormalHours += normH;
+        totalOvertimeHours += otH;
+
+        const rowOtPay = otH * effectiveHourly * otMult;
+        const rowNormPay = typeKey === 'F' ? 0 : 57.00;
+        grp.value += rowNormPay + rowOtPay + rowAddons;
+      }
+
+      const totalWorkedHours = totalNormalHours + totalOvertimeHours;
+      const monthlyBase = Number(cfg.baseSalary) || 0;
+      const strikeDeduction = strikeDaysCount * (monthlyBase / 30);
+      const baseSalaryPay = anyRecordInMonth ? Math.max(0, monthlyBase - strikeDeduction) : 0;
+      const overtimePay = totalOvertimeHours * effectiveHourly * otMult;
+      const mealAllowanceTotal = mealDaysCount * mealDaily;
+
+      // Total Bruto (como na célula Total do Excel)
+      const grossSalary = baseSalaryPay + overtimePay + mealAllowanceTotal + transportTotal + dispTotal + nightPayTotal + condPayTotal + holidayPayTotal;
+
+      // Sujeito a IRS / SS (exclui Cartão Refeição quando em cartão)
+      const taxableSalary = Math.max(0, cfg.mealMode === 'card' ? grossSalary - mealAllowanceTotal : grossSalary);
+
+      const irsRate = Math.max(0, Number(cfg.irsRate) || 0) / 100;
+      const ssRate = Math.max(0, Number(cfg.ssRate) || 0) / 100;
+
+      const irsDeduction = taxableSalary * irsRate;
+      const ssDeduction = taxableSalary * ssRate;
+      const unionDeduction = anyRecordInMonth ? (baseSalaryPay * unionRate) : 0;
+      const garnishmentMode = cfg.garnishmentMode === '1/6' || cfg.garnishmentMode === '1/3' ? cfg.garnishmentMode : 'none';
+      const attachableNet = Math.max(0, taxableSalary - irsDeduction - ssDeduction);
+      let judicialDeduction = 0;
+      if (anyRecordInMonth) {
+        if (garnishmentMode === '1/6') judicialDeduction = attachableNet / 6;
+        else if (garnishmentMode === '1/3') judicialDeduction = attachableNet / 3;
+      }
+      const fixedDeductions = anyRecordInMonth ? (insuranceMonthly + unionDeduction + judicialDeduction) : 0;
+      const totalDeductions = irsDeduction + ssDeduction + fixedDeductions;
+
+      const netSalary = Math.max(0, grossSalary - irsDeduction - ssDeduction - fixedDeductions - (cfg.mealMode === 'card' ? mealAllowanceTotal : 0));
+
+      return {
+        effectiveHourly,
+        totalNormalHours,
+        totalOvertimeHours,
+        totalNightHours,
+        totalWorkedHours,
+        workedDaysCount,
+        mealDaysCount,
+        baseSalaryPay,
+        overtimePay,
+        mealAllowanceTotal,
+        transportTotal,
+        dispTotal,
+        nightPayTotal,
+        condPayTotal,
+        holidayPayTotal,
+        grossSalary,
+        taxableSalary,
+        irsDeduction,
+        ssDeduction,
+        insuranceMonthly: anyRecordInMonth ? insuranceMonthly : 0,
+        unionMonthly: unionDeduction,
+        judicialMonthly: judicialDeduction,
+        garnishmentMode,
+        serviceYear,
+        serviceMonth,
+        totalDeductions,
+        netSalary,
+        groups,
+      };
+    }
+
+    /**
+     * Calcula métricas de horas e dias da escala do próprio mês (para os KPIs da página principal)
+     */
+    function computeCurrentMonthScheduleMetrics(year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let normalHours = 0;
+      let overtimeHours = 0;
+      let workedDaysCount = 0;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(year, month, d);
+        const entry = appState.entries[key];
+        if (!entry) continue;
+
+        const code = String(entry.serviceNumber || entry.code || '').trim().toUpperCase();
+        if (code === 'GRV' || code === 'DO' || code === 'DC' || code === 'F') continue;
+
+        const normH = Math.max(0, Number(entry.normalHours) || 0);
+        const otH = Math.max(0, Number(entry.overtimeHours) || 0);
+        normalHours += normH;
+        overtimeHours += otH;
+        if (normH > 0 || otH > 0) workedDaysCount += 1;
+      }
+
+      return {
+        normalHours,
+        overtimeHours,
+        totalWorkedHours: normalHours + overtimeHours,
+        workedDaysCount,
+      };
+    }
+
+    /**
+     * Renderiza KPIs, calendário, tabela por turno, simulador e gráfico SVG
+     */
+    function renderAll() {
+      const m = computeMonthMetrics(appState.year, appState.month);
+      const cur = computeCurrentMonthScheduleMetrics(appState.year, appState.month);
+      const cfg = appState.settings;
+      const refDate = new Date(appState.year, appState.month, 1);
+      const rawMonthTitle = fmtMonthYear.format(refDate);
+      const monthTitle = rawMonthTitle.charAt(0).toUpperCase() + rawMonthTitle.slice(1);
+
+      document.getElementById('currentMonthLabel').textContent = monthTitle;
+      document.getElementById('calendarHeading').textContent = `Escala — ${monthTitle}`;
+      document.getElementById('printSubtitle').textContent =
+        `${monthTitle} · Emitido em ${new Date().toLocaleDateString('pt-PT')}`;
+      document.getElementById('kpiHoursWorked').textContent = `${formatHoursToHHMM(cur.totalWorkedHours)}h`;
+      document.getElementById('kpiHoursDetail').textContent =
+        `${cur.workedDaysCount} dias de trabalho · ${formatHoursToHHMM(cur.normalHours)}h normais`;
+
+      document.getElementById('kpiOvertimeHours').textContent = `${formatHoursToHHMM(cur.overtimeHours)}h`;
+      document.getElementById('kpiOvertimeDetail').textContent = `Adicional extra (mês salário): +${fmtEur.format(m.overtimePay)}`;
+
+      document.getElementById('kpiGrossSalary').textContent = fmtEur.format(m.grossSalary);
+      document.getElementById('kpiGrossDetail').textContent =
+        `Base ${fmtEur.format(m.baseSalaryPay)} + Extra ${fmtEur.format(m.overtimePay)}`;
+
+      document.getElementById('kpiNetSalary').textContent = fmtEur.format(m.netSalary);
+      document.getElementById('kpiNetDetail').textContent =
+        `Descontos: -${fmtEur.format(m.totalDeductions)} · Refeição: ${fmtEur.format(m.mealAllowanceTotal)}`;
+
+      // 5. Detalhe no simulador
+      document.getElementById('sumBase').textContent = fmtEur.format(m.baseSalaryPay);
+      document.getElementById('sumOtHours').textContent = `${fmtHours.format(m.totalOvertimeHours)}h`;
+      document.getElementById('sumOvertime').textContent = `+${fmtEur.format(m.overtimePay)}`;
+      document.getElementById('sumMealDays').textContent = String(m.mealDaysCount);
+      document.getElementById('sumMealModeLabel').textContent = cfg.mealMode === 'card' ? 'Cartão' : 'Dinheiro';
+      document.getElementById('sumMeal').textContent = `+${fmtEur.format(m.mealAllowanceTotal)}`;
+      document.getElementById('sumTransport').textContent = `+${fmtEur.format(m.transportTotal)}`;
+      document.getElementById('sumDisp').textContent = `+${fmtEur.format(m.dispTotal)}`;
+      document.getElementById('sumNightHours').textContent = formatHoursToHHMM(m.totalNightHours);
+      document.getElementById('sumNightPay').textContent = `+${fmtEur.format(m.nightPayTotal)}`;
+      document.getElementById('sumCondPay').textContent = `+${fmtEur.format(m.condPayTotal)}`;
+      document.getElementById('sumHolidayPay').textContent = `+${fmtEur.format(m.holidayPayTotal)}`;
+      document.getElementById('sumGross').textContent = fmtEur.format(m.grossSalary);
+      document.getElementById('sumTaxable').textContent = fmtEur.format(m.taxableSalary);
+
+      const safeIrs = Math.max(0, Number(cfg.irsRate) || 0);
+      const safeSs = Math.max(0, Number(cfg.ssRate) || 0);
+      document.getElementById('sumIrsLabel').textContent = safeIrs.toFixed(1).replace('.', ',');
+      document.getElementById('sumSsLabel').textContent = safeSs.toFixed(1).replace('.', ',');
+      document.getElementById('sumIrs').textContent = `-${fmtEur.format(m.irsDeduction)}`;
+      document.getElementById('sumSs').textContent = `-${fmtEur.format(m.ssDeduction)}`;
+      document.getElementById('sumInsurance').textContent = `-${fmtEur.format(m.insuranceMonthly)}`;
+      document.getElementById('sumUnion').textContent = `-${fmtEur.format(m.unionMonthly)}`;
+      document.getElementById('sumJudicial').textContent = `-${fmtEur.format(m.judicialMonthly)}`;
+
+      document.getElementById('sumNetSubtext').textContent =
+        cfg.mealMode === 'card'
+          ? `+ ${fmtEur.format(m.mealAllowanceTotal)} em Cartão Refeição`
+          : 'Inclui subsídio de alimentação em dinheiro';
+      document.getElementById('sumNet').textContent = fmtEur.format(m.netSalary);
+
+      const activeClass = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-petrol-700 text-white transition';
+      const idleClass = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition';
+
+      renderCalendar();
+      renderSixMonthsSvg();
+
+      if (appState.activeTab === 'salario') {
+        renderSalaryTab(m);
+      } else if (appState.activeTab === 'controlo') {
+        renderControlTab();
+      } else if (appState.activeTab === 'definicoes') {
+        renderSettingsServicesTable();
+      }
+    }
+
+    function renderSalaryTab(m) {
+      const metrics = m || computeMonthMetrics(appState.year, appState.month);
+      const cfg = appState.settings;
+      const prevDate = new Date(metrics.serviceYear, metrics.serviceMonth, 1);
+      const prevLabel = fmtMonthYear.format(prevDate);
+      const prevTitle = prevLabel.charAt(0).toUpperCase() + prevLabel.slice(1);
+
+      const sel = document.getElementById('garnishmentModeSelect');
+      if (sel) sel.value = cfg.garnishmentMode || 'none';
+
+      document.getElementById('salaryTabSubtitle').textContent =
+        `Ordenado base do mês · Escala de referência: ${prevTitle}`;
+      document.getElementById('salaryPrevCalendarHeading').textContent =
+        `Escala de Referência — ${prevTitle}`;
+
+      document.getElementById('salBase').textContent = fmtEur.format(metrics.baseSalaryPay);
+      document.getElementById('salMealDays').textContent = String(metrics.mealDaysCount);
+      document.getElementById('salMeal').textContent = `+${fmtEur.format(metrics.mealAllowanceTotal)}`;
+      document.getElementById('salTransport').textContent = `+${fmtEur.format(metrics.transportTotal)}`;
+      document.getElementById('salDisp').textContent = `+${fmtEur.format(metrics.dispTotal)}`;
+      document.getElementById('salNightHours').textContent = formatHoursToHHMM(metrics.totalNightHours);
+      document.getElementById('salNightPay').textContent = `+${fmtEur.format(metrics.nightPayTotal)}`;
+      document.getElementById('salCondPay').textContent = `+${fmtEur.format(metrics.condPayTotal)}`;
+      document.getElementById('salHolidayPay').textContent = `+${fmtEur.format(metrics.holidayPayTotal)}`;
+      document.getElementById('salOtHours').textContent = `${fmtHours.format(metrics.totalOvertimeHours)}h`;
+      document.getElementById('salOvertime').textContent = `+${fmtEur.format(metrics.overtimePay)}`;
+      document.getElementById('salGross').textContent = fmtEur.format(metrics.grossSalary);
+      document.getElementById('salIrs').textContent = `-${fmtEur.format(metrics.irsDeduction)}`;
+      document.getElementById('salSs').textContent = `-${fmtEur.format(metrics.ssDeduction)}`;
+      document.getElementById('salInsurance').textContent = `-${fmtEur.format(metrics.insuranceMonthly)}`;
+      document.getElementById('salUnion').textContent = `-${fmtEur.format(metrics.unionMonthly)}`;
+
+      const modeLabels = {
+        none: 'Penhora (Sem penhora)',
+        '1/6': 'Penhora (1/6)',
+        '1/3': 'Penhora (1/3)',
+      };
+      document.getElementById('salJudicialLabel').textContent = modeLabels[metrics.garnishmentMode] || 'Penhora';
+      document.getElementById('salJudicial').textContent = `-${fmtEur.format(metrics.judicialMonthly)}`;
+      document.getElementById('salNetSubtext').textContent =
+        cfg.mealMode === 'card'
+          ? `+ ${fmtEur.format(metrics.mealAllowanceTotal)} em Cartão Refeição`
+          : 'Inclui subsídio de alimentação em dinheiro';
+      document.getElementById('salNet').textContent = fmtEur.format(metrics.netSalary);
+
+      const grid = document.getElementById('salaryPrevCalendarGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      const year = metrics.serviceYear;
+      const month = metrics.serviceMonth;
+      const firstDate = new Date(year, month, 1);
+      const leadingCount = (firstDate.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const totalCells = leadingCount + daysInMonth <= 35 ? 35 : 42;
+      const trailingCount = totalCells - (leadingCount + daysInMonth);
+
+      for (let i = 0; i < leadingCount; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'min-h-[72px] rounded-xl bg-page/50 border border-line/50';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(year, month, d);
+        const entry = appState.entries[key] || null;
+        const hasService = Boolean(entry && entry.serviceNumber);
+        const svc = hasService ? getServiceRecord(entry.serviceNumber) : null;
+        const code = entry ? getDisplayShiftCode(entry) : '';
+        const normH = entry ? (Number(entry.normalHours) || 0) : 0;
+        const otH = entry ? (Number(entry.overtimeHours) || 0) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'flex flex-col justify-between min-h-[72px] sm:min-h-[84px] p-1.5 sm:p-2 rounded-xl border border-line bg-page/70 text-left select-none';
+        card.innerHTML = `
+          <div class="text-xs font-bold text-slate-700">${d}</div>
+          <div class="my-1">
+            ${code
+              ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${getShiftBadgeStyle(code, hasService)}">${escapeHtml(code)}</span>`
+              : `<span class="text-[10px] text-slate-400">—</span>`}
+          </div>
+          <div class="text-[10px] text-slate-500 truncate">
+            ${svc ? `${escapeHtml(svc.entry)}–${escapeHtml(svc.exit)}` : (normH > 0 || otH > 0 ? `${fmtHours.format(normH + otH)}h` : '')}
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      for (let i = 0; i < trailingCount; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'min-h-[72px] rounded-xl bg-page/50 border border-line/50';
+        grid.appendChild(empty);
+      }
+    }
+
+    function saveServicesDb() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(SERVICE_DATABASE));
+      } catch (e) {
+        notify('Erro ao guardar a base de dados de serviços.', 'error');
+      }
+    }
+
+    /**
+     * Renderiza a tabela completa de serviços na aba Definições
+     */
+    function renderSettingsServicesTable() {
+      const tbody = document.getElementById('settingsServicesTableBody');
+      const countEl = document.getElementById('settingsServicesCount');
+      const searchEl = document.getElementById('settingsSearchInput');
+      if (!tbody) return;
+
+      const query = String(searchEl?.value || '').trim().toLowerCase();
+      const codes = Object.keys(SERVICE_DATABASE)
+        .sort((a, b) => {
+          const na = Number(a), nb = Number(b);
+          if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+          return a.localeCompare(b);
+        })
+        .filter((code) => {
+          if (!query) return true;
+          const s = SERVICE_DATABASE[code];
+          return (
+            code.toLowerCase().includes(query) ||
+            String(s.label || '').toLowerCase().includes(query) ||
+            String(s.entry).toLowerCase().includes(query) ||
+            String(s.exit).toLowerCase().includes(query) ||
+            String(s.workHoursLabel).toLowerCase().includes(query)
+          );
+        });
+
+      if (countEl) {
+        countEl.textContent = `${codes.length} ${codes.length === 1 ? 'serviço' : 'serviços'}`;
+      }
+
+      if (codes.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 px-4 text-center text-slate-500 text-xs sm:text-sm">
+              Nenhum serviço encontrado para a pesquisa "${escapeHtml(query)}".
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = codes.map((code) => {
+        const s = SERVICE_DATABASE[code];
+        return `
+          <tr class="hover:bg-page transition">
+            <td class="py-2.5 px-4 font-bold text-petrol-800">${escapeHtml(s.service)}</td>
+            <td class="py-2.5 px-4 text-slate-700">${escapeHtml(s.entry)}</td>
+            <td class="py-2.5 px-4 text-slate-700">${escapeHtml(s.exit)}</td>
+            <td class="py-2.5 px-4 text-slate-500">${escapeHtml(s.breakTime)}</td>
+            <td class="py-2.5 px-4 font-semibold text-leaf-700">${escapeHtml(s.workHoursLabel)}h</td>
+            <td class="py-2.5 px-4 text-center">
+              ${s.exitDayOffset ? '<span class="px-2 py-0.5 rounded-md bg-amberwarm-100 text-amberwarm-700 text-[11px] font-bold">+1 dia</span>' : '<span class="text-slate-400 text-[11px]">Mesmo dia</span>'}
+            </td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap no-print">
+              <button type="button" data-edit-svc="${escapeHtml(code)}"
+                class="edit-svc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-petrol-50 hover:bg-petrol-100 text-petrol-800 border border-petrol-700/20 mr-1 transition">
+                Editar
+              </button>
+              <button type="button" data-del-svc="${escapeHtml(code)}"
+                class="del-svc-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                Remover
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('.edit-svc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.editSvc;
+          const svc = SERVICE_DATABASE[code];
+          if (!svc) return;
+          document.getElementById('settingsFormTitle').textContent = `Editar Serviço ${code}`;
+          document.getElementById('svcCodeInput').value = svc.service;
+          document.getElementById('svcEntryInput').value = svc.entry;
+          document.getElementById('svcExitInput').value = svc.exit;
+          document.getElementById('svcBreakInput').value = svc.breakTime;
+          document.getElementById('svcWorkHoursInput').value = svc.workHoursLabel;
+          document.getElementById('svcOffsetInput').value = String(svc.exitDayOffset || 0);
+          document.getElementById('settingsServiceForm').classList.remove('hidden');
+          document.getElementById('svcCodeInput').focus();
+        });
+      });
+
+      tbody.querySelectorAll('.del-svc-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.delSvc;
+          askConfirm(
+            `Remover serviço ${code}?`,
+            'Este serviço será removido da base de dados local (os dias já preenchidos no calendário mantêm os valores guardados).',
+            () => {
+              delete SERVICE_DATABASE[code];
+              saveServicesDb();
+              populateServicesDatalist();
+              renderSettingsServicesTable();
+              notify(`Serviço ${code} removido.`, 'info');
+            }
+          );
+        });
+      });
+    }
+
+    /**
+     * Alterna entre as abas Escala & Salário, Controlo e Definições
+     */
+    function switchTab(tabName) {
+      appState.activeTab = ['salario', 'controlo', 'definicoes'].includes(tabName) ? tabName : 'escala';
+      const escalaPanel = document.getElementById('tabPanelEscala');
+      const salarioPanel = document.getElementById('tabPanelSalario');
+      const controlPanel = document.getElementById('tabPanelControlo');
+      const defPanel = document.getElementById('tabPanelDefinicoes');
+      const escalaBtn = document.getElementById('tabBtnEscala');
+      const salarioBtn = document.getElementById('tabBtnSalario');
+      const controlBtn = document.getElementById('tabBtnControlo');
+      const defBtn = document.getElementById('tabBtnDefinicoes');
+
+      const activeClass = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-petrol-700 text-white transition';
+      const idleClass = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition';
+
+      escalaPanel.classList.toggle('hidden', appState.activeTab !== 'escala');
+      if (salarioPanel) salarioPanel.classList.toggle('hidden', appState.activeTab !== 'salario');
+      controlPanel.classList.toggle('hidden', appState.activeTab !== 'controlo');
+      if (defPanel) defPanel.classList.toggle('hidden', appState.activeTab !== 'definicoes');
+
+      escalaBtn.className = appState.activeTab === 'escala' ? activeClass : idleClass;
+      if (salarioBtn) salarioBtn.className = appState.activeTab === 'salario' ? activeClass : idleClass;
+      controlBtn.className = appState.activeTab === 'controlo' ? activeClass : idleClass;
+      if (defBtn) defBtn.className = appState.activeTab === 'definicoes' ? activeClass : idleClass;
+
+      if (appState.activeTab === 'salario') {
+        renderSalaryTab();
+      } else if (appState.activeTab === 'controlo') {
+        renderControlTab();
+      } else if (appState.activeTab === 'definicoes') {
+        renderSettingsServicesTable();
+      }
+    }
+
+    /**
+     * Atualiza visibilidade dos filtros e renderiza a tabela da aba Controlo
+     */
+    function renderControlTab() {
+      const modeEl = document.getElementById('controlFilterMode');
+      const monthWrap = document.getElementById('controlMonthWrap');
+      const startWrap = document.getElementById('controlStartWrap');
+      const endWrap = document.getElementById('controlEndWrap');
+      const monthInput = document.getElementById('controlMonthInput');
+      const startInput = document.getElementById('controlStartDate');
+      const endInput = document.getElementById('controlEndDate');
+      const periodLabel = document.getElementById('controlPeriodLabel');
+      const tbody = document.getElementById('controlTableBody');
+
+      if (!modeEl || !tbody) return;
+
+      const mode = modeEl.value || 'month';
+      monthWrap.classList.toggle('hidden', mode !== 'month');
+      startWrap.classList.toggle('hidden', mode !== 'range');
+      endWrap.classList.toggle('hidden', mode !== 'range');
+
+      const currentMonthVal = `${appState.year}-${String(appState.month + 1).padStart(2, '0')}`;
+      if (mode === 'month' && !monthInput.dataset.manual) {
+        monthInput.value = currentMonthVal;
+      } else if (!monthInput.value) {
+        monthInput.value = currentMonthVal;
+      }
+      if (!startInput.value) {
+        startInput.value = toDateKey(appState.year, appState.month, 1);
+      }
+      if (!endInput.value) {
+        const lastD = new Date(appState.year, appState.month + 1, 0).getDate();
+        endInput.value = toDateKey(appState.year, appState.month, lastD);
+      }
+
+      const monthVal = monthInput.value;
+      const startVal = startInput.value;
+      const endVal = endInput.value;
+
+      if (mode === 'month') {
+        const [yy, mm] = monthVal.split('-').map(Number);
+        const dt = new Date(yy, (mm || 1) - 1, 1);
+        const label = fmtMonthYear.format(dt);
+        periodLabel.textContent = label.charAt(0).toUpperCase() + label.slice(1);
+      } else if (mode === 'range') {
+        periodLabel.textContent = `${startVal || '—'} a ${endVal || '—'}`;
+      } else {
+        periodLabel.textContent = 'Todos os registos';
+      }
+
+      const statsMap = new Map();
+      let totalCount = 0;
+      let totalNormalHours = 0;
+      let totalOvertimeHours = 0;
+
+      Object.entries(appState.entries).forEach(([dateKey, entry]) => {
+        if (!entry) return;
+        if (mode === 'month' && monthVal && !dateKey.startsWith(monthVal)) return;
+        if (mode === 'range') {
+          if (startVal && dateKey < startVal) return;
+          if (endVal && dateKey > endVal) return;
+        }
+
+        const displayCode = getDisplayShiftCode(entry);
+        const svc = entry.serviceNumber ? getServiceRecord(entry.serviceNumber) : null;
+        const normH = Math.max(0, Number(entry.normalHours) || 0);
+        const otH = Math.max(0, Number(entry.overtimeHours) || 0);
+
+        // Ignorar folgas/férias sem horas na contagem de serviços feitos
+        const isOffDay = (!entry.serviceNumber && (entry.code === 'F' || entry.code === 'FE')) || (normH === 0 && otH === 0);
+        if (isOffDay) return;
+
+        if (!statsMap.has(displayCode)) {
+          statsMap.set(displayCode, {
+            code: displayCode,
+            hasService: Boolean(entry.serviceNumber),
+            schedule: svc ? `${svc.entry} – ${svc.exit}${svc.exitDayOffset ? ' (+1d)' : ''}` : '—',
+            count: 0,
+            normalHours: 0,
+            overtimeHours: 0,
+          });
+        }
+
+        const item = statsMap.get(displayCode);
+        item.count += 1;
+        item.normalHours += normH;
+        item.overtimeHours += otH;
+
+        totalCount += 1;
+        totalNormalHours += normH;
+        totalOvertimeHours += otH;
+      });
+
+      const rows = Array.from(statsMap.values()).sort((a, b) => {
+        if (b.count !== a.count) return b.count - a.count;
+        return (b.normalHours + b.overtimeHours) - (a.normalHours + a.overtimeHours);
+      });
+
+      const totalWorked = totalNormalHours + totalOvertimeHours;
+      document.getElementById('ctrlDistinctServices').textContent = String(rows.length);
+      document.getElementById('ctrlTotalCount').textContent = String(totalCount);
+      document.getElementById('ctrlTotalHours').textContent = `${formatHoursToHHMM(totalWorked)}h`;
+      document.getElementById('ctrlHoursBreakdown').textContent =
+        `${formatHoursToHHMM(totalNormalHours)}h normais + ${formatHoursToHHMM(totalOvertimeHours)}h extra`;
+      document.getElementById('ctrlRowsBadge').textContent =
+        `${rows.length} ${rows.length === 1 ? 'serviço' : 'serviços'}`;
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-slate-400 text-xs sm:text-sm">
+              Sem serviços registados para o período selecionado.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r) => {
+        const sumH = r.normalHours + r.overtimeHours;
+        return `
+          <tr class="hover:bg-elevated/40 transition">
+            <td class="py-3 px-4">
+              <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md border text-xs font-bold ${getShiftBadgeStyle(r.code, r.hasService)}">
+                ${r.hasService ? '<span class="text-[9px] uppercase text-slate-400">SRV</span>' : ''}${escapeHtml(r.code)}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-slate-300 text-xs">${escapeHtml(r.schedule)}</td>
+            <td class="py-3 px-4 text-right font-bold text-white">${r.count}x</td>
+            <td class="py-3 px-4 text-right text-slate-200">${formatHoursToHHMM(r.normalHours)}h</td>
+            <td class="py-3 px-4 text-right text-amberwarm-700 font-semibold">${r.overtimeHours > 0 ? `+${formatHoursToHHMM(r.overtimeHours)}h` : '—'}</td>
+            <td class="py-3 px-4 text-right font-bold text-petrol-800">${formatHoursToHHMM(sumH)}h</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 3. Calendário mensal de 7 colunas (Seg a Dom) com dias adjacentes esbatidos
+     */
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+
+      const year = appState.year;
+      const month = appState.month;
+      const firstDate = new Date(year, month, 1);
+      const leadingCount = (firstDate.getDay() + 6) % 7; // 0=Seg .. 6=Dom
+      const daysInCurrentMonth = new Date(year, month + 1, 0).getDate();
+      const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+      const totalCells = leadingCount + daysInCurrentMonth <= 35 ? 35 : 42;
+      const trailingCount = totalCells - (leadingCount + daysInCurrentMonth);
+
+      const now = new Date();
+      const todayKey = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+      // Dias do mês anterior (esbatidos)
+      for (let i = leadingCount - 1; i >= 0; i--) {
+        const prevDay = daysInPrevMonth - i;
+        const prevDate = new Date(year, month - 1, prevDay);
+        const key = toDateKey(prevDate.getFullYear(), prevDate.getMonth(), prevDate.getDate());
+        grid.appendChild(createDayCell(prevDate, key, true, false));
+      }
+
+      // Dias do mês atual
+      for (let d = 1; d <= daysInCurrentMonth; d++) {
+        const dt = new Date(year, month, d);
+        const key = toDateKey(year, month, d);
+        grid.appendChild(createDayCell(dt, key, false, key === todayKey));
+      }
+
+      // Dias do mês seguinte (esbatidos)
+      for (let n = 1; n <= trailingCount; n++) {
+        const nextDate = new Date(year, month + 1, n);
+        const key = toDateKey(nextDate.getFullYear(), nextDate.getMonth(), nextDate.getDate());
+        grid.appendChild(createDayCell(nextDate, key, true, false));
+      }
+    }
+
+    function createDayCell(dateObj, dateKey, isAdjacent, isToday) {
+      const entry = appState.entries[dateKey] || null;
+      const hasService = Boolean(entry && entry.serviceNumber);
+      const svc = hasService ? getServiceRecord(entry.serviceNumber) : null;
+      const code = entry ? getDisplayShiftCode(entry) : '';
+      const normH = entry ? (Number(entry.normalHours) || 0) : 0;
+      const otH = entry ? (Number(entry.overtimeHours) || 0) : 0;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `group flex flex-col justify-between min-h-[84px] sm:min-h-[100px] p-1.5 sm:p-2.5 rounded-xl border text-left transition focus:outline-none focus:ring-2 focus:ring-petrol-700 ${
+        isAdjacent
+          ? 'bg-page/70 border-line/60 text-slate-400 opacity-60 hover:opacity-90'
+          : isToday
+            ? 'bg-petrol-50/40 border-petrol-700 ring-1 ring-petrol-700/25 hover:bg-petrol-50/70'
+            : 'bg-surface border-line hover:border-petrol-700/50 hover:bg-page'
+      }`;
+
+      const badgeHtml = code
+        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold tracking-tight ${getShiftBadgeStyle(code, hasService)}">${hasService ? '<span class="text-[9px] uppercase text-slate-500">SRV</span>' : ''}${escapeHtml(code)}</span>`
+        : `<span class="text-[10px] text-slate-400 group-hover:text-petrol-700 transition">+ Serviço</span>`;
+
+      const scheduleLine = svc
+        ? `${svc.entry}–${svc.exit}${svc.exitDayOffset ? '+1' : ''}`
+        : (entry?.notes ? escapeHtml(entry.notes) : '');
+
+      const hoursHtml =
+        normH > 0 || otH > 0
+          ? `<div class="space-y-0.5 pt-1">
+               ${scheduleLine ? `<div class="text-[10px] text-slate-500 truncate">${escapeHtml(scheduleLine)}</div>` : ''}
+               <div class="flex items-center justify-between gap-1 text-[10px] sm:text-[11px] font-semibold text-slate-700">
+                 <span>${svc ? escapeHtml(svc.workHoursLabel) : `${fmtHours.format(normH)}`}h</span>
+                 ${otH > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-600/20 font-bold">+${fmtHours.format(otH)}h</span>` : ''}
+               </div>
+             </div>`
+          : `<div class="text-[10px] text-slate-400 truncate pt-1">${scheduleLine}</div>`;
+
+      btn.innerHTML = `
+        <div class="flex items-center justify-between w-full">
+          <span class="text-xs sm:text-sm font-bold ${
+            isToday
+              ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-petrol-700 text-white text-xs'
+              : isAdjacent
+                ? 'text-slate-400'
+                : 'text-slate-800'
+          }">${dateObj.getDate()}</span>
+          ${entry?.notes && (normH > 0 || otH > 0) ? `<span title="${escapeHtml(entry.notes)}" class="w-1.5 h-1.5 rounded-full bg-royal-600"></span>` : ''}
+        </div>
+        <div class="my-1">${badgeHtml}</div>
+        ${hoursHtml}
+      `;
+
+      btn.addEventListener('click', () => openEditDayModal(dateKey));
+      return btn;
+    }
+
+    /**
+     * 6. Gráfico SVG dos últimos 6 meses de rendimento líquido estimado
+     */
+    function renderSixMonthsSvg() {
+      const svg = document.getElementById('sixMonthsChart');
+      if (!svg) return;
+
+      const series = [];
+      for (let i = -5; i <= 0; i++) {
+        const dt = new Date(appState.year, appState.month + i, 1);
+        const metrics = computeMonthMetrics(dt.getFullYear(), dt.getMonth());
+        const cleanLabel = fmtShortMonth.format(dt).replace(/\./g, '').trim().toUpperCase();
+        series.push({
+          label: cleanLabel,
+          net: metrics.netSalary,
+          current: i === 0,
+        });
+      }
+
+      const maxVal = Math.max(400, ...series.map((s) => s.net));
+      const topScale = Math.max(500, Math.ceil(maxVal / 250) * 250);
+      const W = 380;
+      const H = 185;
+      const padL = 44;
+      const padR = 12;
+      const padT = 16;
+      const padB = 28;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const elements = [];
+
+      // Linhas de referência horizontais
+      [0, 0.5, 1].forEach((frac) => {
+        const y = padT + plotH - frac * plotH;
+        const val = Math.round(topScale * frac);
+        elements.push(`
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+            stroke="#e2e8f0" stroke-dasharray="${frac === 0 ? '0' : '3 3'}" stroke-width="1" />
+          <text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end"
+            fill="#64748b" font-size="9.5" font-family="Inter, sans-serif">${val}€</text>
+        `);
+      });
+
+      const slotW = plotW / series.length;
+      const barW = Math.min(26, slotW * 0.48);
+      const linePoints = [];
+
+      series.forEach((pt, idx) => {
+        const cx = padL + idx * slotW + slotW / 2;
+        const barH = Math.max(2, (pt.net / topScale) * plotH);
+        const by = padT + plotH - barH;
+        const bx = cx - barW / 2;
+
+        linePoints.push(`${cx.toFixed(1)},${by.toFixed(1)}`);
+
+        elements.push(`
+          <g>
+            <title>${pt.label}: Líquido estimado ${fmtEur.format(pt.net)}</title>
+            <rect x="${bx.toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}"
+              rx="5" fill="${pt.current ? '#2563eb' : '#60a5fa'}" opacity="${pt.current ? '0.95' : '0.45'}" />
+            <text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle"
+              fill="${pt.current ? '#1c1917' : '#78716c'}"
+              font-weight="${pt.current ? '700' : '500'}"
+              font-size="10" font-family="Inter, sans-serif">${pt.label}</text>
+          </g>
+        `);
+      });
+
+      // Linha de tendência sobreposta
+      if (linePoints.length > 1) {
+        elements.push(`
+          <polyline fill="none" stroke="#ea580c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+            points="${linePoints.join(' ')}" />
+        `);
+        series.forEach((pt, idx) => {
+          const cx = padL + idx * slotW + slotW / 2;
+          const barH = Math.max(2, (pt.net / topScale) * plotH);
+          const by = padT + plotH - barH;
+          elements.push(`
+            <circle cx="${cx.toFixed(1)}" cy="${by.toFixed(1)}" r="3.5" fill="#ea580c" stroke="#ffffff" stroke-width="1.5" />
+          `);
+        });
+      }
+
+      svg.innerHTML = elements.join('');
+    }
+
+    /**
+     * Modal de edição de dia
+     */
+    function openEditDayModal(dateKey) {
+      appState.activeDateKey = dateKey;
+      const [y, m, d] = dateKey.split('-').map(Number);
+      document.getElementById('editDayModalTitle').textContent = fmtFullDate.format(new Date(y, m - 1, d));
+
+      const existing = appState.entries[dateKey];
+      const serviceNum = existing?.serviceNumber || '';
+      const svc = serviceNum ? getServiceRecord(serviceNum) : null;
+      const code = existing?.code && SHIFT_CATALOG[existing.code] ? existing.code : 'M';
+      const meta = SHIFT_CATALOG[code];
+
+      document.getElementById('dayServiceNumberInput').value = serviceNum;
+      updateDayServicePreview(serviceNum);
+
+      const resolvedNormH = svc
+        ? svc.workHours
+        : (existing ? (Number(existing.normalHours) || 0) : meta.normalHours);
+      const resolvedLabel = svc ? svc.workHoursLabel : formatHoursToHHMM(resolvedNormH);
+      document.getElementById('dayNormalHoursInput').value = resolvedLabel;
+      const normLbl = document.getElementById('dayNormalHoursLabel');
+      if (normLbl) normLbl.textContent = `${resolvedLabel}h`;
+      document.getElementById('dayOvertimeHoursInput').value =
+        existing ? (Number(existing.overtimeHours) || 0) : 0;
+      document.getElementById('dayNotesInput').value = existing?.notes || '';
+      document.getElementById('dayIsHolidayInput').checked = Boolean(existing?.isHoliday);
+
+      const modal = document.getElementById('editDayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditDayModal() {
+      appState.activeDateKey = null;
+      const modal = document.getElementById('editDayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /**
+     * Padrão semanal e preenchimento de intervalos
+     */
+    function renderWeekPatternInputs() {
+      const container = document.getElementById('weekPatternSelectors');
+      const codeOptions = ['M', 'T', 'N', 'F', 'FE', 'CUSTOM'];
+
+      container.innerHTML = WEEKDAY_NAMES_PT.map((dayName, idx) => {
+        const currentVal = SHIFT_CATALOG[appState.weekPattern[idx]] ? appState.weekPattern[idx] : 'M';
+        const opts = codeOptions
+          .map((c) => `<option value="${c}" ${c === currentVal ? 'selected' : ''}>${c} — ${SHIFT_CATALOG[c].name}</option>`)
+          .join('');
+
+        return `
+          <div>
+            <label for="wkDay-${idx}" class="block text-[11px] font-bold text-slate-400 mb-1">${dayName}</label>
+            <select id="wkDay-${idx}" data-day-idx="${idx}"
+              class="wk-pattern-select w-full rounded-xl bg-page border border-line px-2.5 py-2 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-petrol-700">
+              ${opts}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.wk-pattern-select').forEach((sel) => {
+        sel.addEventListener('change', () => {
+          const idx = Number(sel.dataset.dayIdx);
+          appState.weekPattern[idx] = sel.value;
+          savePattern();
+        });
+      });
+    }
+
+    function applyPatternToDayRange(startDay, endDay) {
+      const maxD = new Date(appState.year, appState.month + 1, 0).getDate();
+      const s = Math.max(1, Math.min(maxD, Number(startDay) || 1));
+      const e = Math.max(s, Math.min(maxD, Number(endDay) || maxD));
+
+      for (let d = s; d <= e; d++) {
+        const dt = new Date(appState.year, appState.month, d);
+        const monIdx = (dt.getDay() + 6) % 7;
+        const rawCode = appState.weekPattern[monIdx] || 'M';
+        const code = SHIFT_CATALOG[rawCode] ? rawCode : 'M';
+        const meta = SHIFT_CATALOG[code];
+        const prevEntry = appState.entries[toDateKey(appState.year, appState.month, d)];
+        const key = toDateKey(appState.year, appState.month, d);
+
+        appState.entries[key] = {
+          code,
+          customCode: code === 'CUSTOM' ? (prevEntry?.customCode || 'P') : '',
+          normalHours: meta.normalHours,
+          overtimeHours: Math.max(0, Number(prevEntry?.overtimeHours) || 0),
+          notes: prevEntry?.notes || '',
+        };
+      }
+
+      saveEntries();
+      renderAll();
+      notify(`Padrão aplicado do dia ${s} ao dia ${e}.`, 'success');
+    }
+
+    function clearDayRange(startDay, endDay) {
+      const maxD = new Date(appState.year, appState.month + 1, 0).getDate();
+      const s = Math.max(1, Math.min(maxD, Number(startDay) || 1));
+      const e = Math.max(s, Math.min(maxD, Number(endDay) || maxD));
+
+      for (let d = s; d <= e; d++) {
+        delete appState.entries[toDateKey(appState.year, appState.month, d)];
+      }
+
+      saveEntries();
+      renderAll();
+      notify(`Intervalo de dia ${s} a ${e} limpo.`, 'warn');
+    }
+
+    /**
+     * Sincroniza os inputs do simulador com appState.settings
+     */
+    function syncSimForm() {
+      const cfg = appState.settings;
+      document.getElementById('baseSalaryInput').value = cfg.baseSalary;
+      document.getElementById('autoHourlyRateCheckbox').checked = Boolean(cfg.autoHourlyRate);
+      const hourlyInput = document.getElementById('hourlyRateInput');
+      hourlyInput.value = Number(cfg.hourlyRate).toFixed(2);
+      hourlyInput.disabled = Boolean(cfg.autoHourlyRate);
+      hourlyInput.classList.toggle('opacity-60', Boolean(cfg.autoHourlyRate));
+
+      document.getElementById('overtimeMultInput').value = String(cfg.overtimeMultiplier);
+      document.getElementById('mealDailyInput').value = cfg.mealDaily;
+      document.getElementById('mealModeSelect').value = cfg.mealMode;
+      document.getElementById('irsRateInput').value = cfg.irsRate;
+      document.getElementById('ssRateInput').value = cfg.ssRate;
+    }
+
+    /**
+     * Exporta CSV do mês atual
+     */
+    function exportCsv() {
+      const y = appState.year;
+      const m = appState.month;
+      const daysInMonth = new Date(y, m + 1, 0).getDate();
+      const metrics = computeMonthMetrics(y, m);
+      const stamp = `${y}-${String(m + 1).padStart(2, '0')}`;
+
+      const lines = [
+        ['Data', 'Dia da Semana', 'Turno / Servico', 'Entrada', 'Saida', 'Ref.', 'Dia Saida', 'Horas Normais', 'Horas Extra', 'Notas'],
+      ];
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(y, m, d);
+        const dt = new Date(y, m, d);
+        const wk = dt.toLocaleDateString('pt-PT', { weekday: 'long' });
+        const entry = appState.entries[key];
+        const svc = entry?.serviceNumber ? getServiceRecord(entry.serviceNumber) : null;
+
+        if (entry) {
+          lines.push([
+            key,
+            wk,
+            getDisplayShiftCode(entry),
+            svc ? svc.entry : '',
+            svc ? svc.exit : '',
+            svc ? svc.breakTime : '',
+            svc ? String(svc.exitDayOffset) : '',
+            String(entry.normalHours || 0).replace('.', ','),
+            String(entry.overtimeHours || 0).replace('.', ','),
+            entry.notes || '',
+          ]);
+        } else {
+          lines.push([key, wk, '', '', '', '', '', '0', '0', '']);
+        }
+      }
+
+      lines.push([]);
+      lines.push(['Resumo Mensal', '']);
+      lines.push(['Horas Trabalhadas', `${metrics.totalWorkedHours}h`]);
+      lines.push(['Horas Extra', `${metrics.totalOvertimeHours}h`]);
+      lines.push(['Total Bruto Estimado', metrics.grossSalary.toFixed(2).replace('.', ',')]);
+      lines.push(['Descontos Estimados', metrics.totalDeductions.toFixed(2).replace('.', ',')]);
+      lines.push(['Total Liquido Estimado', metrics.netSalary.toFixed(2).replace('.', ',')]);
+
+      const csv = '\uFEFF' + lines
+        .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(';'))
+        .join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `escala-salarial-${stamp}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      notify(`Ficheiro CSV exportado (${stamp}).`, 'success');
+    }
+
+    function bindAllEvents() {
+      // Abas principais
+      document.getElementById('tabBtnEscala').addEventListener('click', () => switchTab('escala'));
+      document.getElementById('tabBtnSalario').addEventListener('click', () => switchTab('salario'));
+      document.getElementById('tabBtnControlo').addEventListener('click', () => switchTab('controlo'));
+      document.getElementById('tabBtnDefinicoes').addEventListener('click', () => switchTab('definicoes'));
+
+      // Penhora na aba Salário
+      document.getElementById('garnishmentModeSelect').addEventListener('change', (ev) => {
+        appState.settings.garnishmentMode = ev.target.value || 'none';
+        saveSettings();
+        renderAll();
+      });
+
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        const dt = new Date(appState.year, appState.month - 1, 1);
+        appState.year = dt.getFullYear();
+        appState.month = dt.getMonth();
+        renderAll();
+      });
+
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        const dt = new Date(appState.year, appState.month + 1, 1);
+        appState.year = dt.getFullYear();
+        appState.month = dt.getMonth();
+        renderAll();
+      });
+
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        const now = new Date();
+        appState.year = now.getFullYear();
+        appState.month = now.getMonth();
+        renderAll();
+      });
+
+      // Padrão semanal
+      const patternPanel = document.getElementById('weeklyPatternPanel');
+      document.getElementById('togglePatternDrawerBtn').addEventListener('click', () => {
+        patternPanel.classList.toggle('hidden');
+      });
+      document.getElementById('quickOpenPatternBtn').addEventListener('click', () => {
+        patternPanel.classList.remove('hidden');
+        patternPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+      document.getElementById('closePatternPanelBtn').addEventListener('click', () => {
+        patternPanel.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.quick-pattern-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const preset = btn.dataset.quickPattern;
+          if (preset === 'workweek') appState.weekPattern = ['M', 'M', 'M', 'M', 'M', 'F', 'F'];
+          if (preset === 'shifts') appState.weekPattern = ['M', 'M', 'T', 'T', 'N', 'F', 'F'];
+          if (preset === 'weekendShift') appState.weekPattern = ['M', 'M', 'M', 'M', 'M', 'T', 'F'];
+          savePattern();
+          renderWeekPatternInputs();
+          notify('Padrão semanal atualizado.', 'info');
+        });
+      });
+
+      document.getElementById('applyPatternRangeBtn').addEventListener('click', () => {
+        const s = document.getElementById('patternStartDay').value;
+        const e = document.getElementById('patternEndDay').value;
+        applyPatternToDayRange(s, e);
+      });
+
+      document.getElementById('applyPatternWholeMonthBtn').addEventListener('click', () => {
+        const maxD = new Date(appState.year, appState.month + 1, 0).getDate();
+        applyPatternToDayRange(1, maxD);
+      });
+
+      // Barra rápida sobre o calendário
+      document.getElementById('quickFillRangeBtn').addEventListener('click', () => {
+        const s = document.getElementById('quickRangeStart').value;
+        const e = document.getElementById('quickRangeEnd').value;
+        applyPatternToDayRange(s, e);
+      });
+
+      document.getElementById('quickClearRangeBtn').addEventListener('click', () => {
+        const s = document.getElementById('quickRangeStart').value;
+        const e = document.getElementById('quickRangeEnd').value;
+        clearDayRange(s, e);
+      });
+
+      // Parâmetros salariais
+      const onSimChange = () => {
+        appState.settings.baseSalary = Math.max(0, Number(document.getElementById('baseSalaryInput').value) || 0);
+        appState.settings.autoHourlyRate = document.getElementById('autoHourlyRateCheckbox').checked;
+
+        const hourlyInput = document.getElementById('hourlyRateInput');
+        if (appState.settings.autoHourlyRate) {
+          appState.settings.hourlyRate = Number((appState.settings.baseSalary / 160).toFixed(2));
+          hourlyInput.value = appState.settings.hourlyRate.toFixed(2);
+          hourlyInput.disabled = true;
+          hourlyInput.classList.add('opacity-60');
+        } else {
+          hourlyInput.disabled = false;
+          hourlyInput.classList.remove('opacity-60');
+          appState.settings.hourlyRate = Math.max(0, Number(hourlyInput.value) || 0);
+        }
+
+        appState.settings.overtimeMultiplier = Number(document.getElementById('overtimeMultInput').value) || 1.5;
+        appState.settings.mealDaily = Math.max(0, Number(document.getElementById('mealDailyInput').value) || 0);
+        appState.settings.mealMode = document.getElementById('mealModeSelect').value === 'cash' ? 'cash' : 'card';
+        appState.settings.irsRate = Math.max(0, Math.min(60, Number(document.getElementById('irsRateInput').value) || 0));
+        appState.settings.ssRate = Math.max(0, Math.min(60, Number(document.getElementById('ssRateInput').value) || 0));
+
+        saveSettings();
+        renderAll();
+      };
+
+      ['baseSalaryInput', 'hourlyRateInput', 'autoHourlyRateCheckbox', 'overtimeMultInput', 'mealDailyInput', 'mealModeSelect', 'irsRateInput', 'ssRateInput']
+        .forEach((id) => {
+          document.getElementById(id).addEventListener('input', onSimChange);
+          document.getElementById(id).addEventListener('change', onSimChange);
+        });
+
+      // Filtros da aba Controlo
+      ['controlFilterMode', 'controlMonthInput', 'controlStartDate', 'controlEndDate'].forEach((id) => {
+        const el = document.getElementById(id);
+        const handler = () => {
+          if (id === 'controlMonthInput') {
+            el.dataset.manual = '1';
+          }
+          renderControlTab();
+        };
+        el.addEventListener('change', handler);
+        el.addEventListener('input', handler);
+      });
+
+      document.getElementById('controlResetFiltersBtn').addEventListener('click', () => {
+        const monthInput = document.getElementById('controlMonthInput');
+        delete monthInput.dataset.manual;
+        document.getElementById('controlFilterMode').value = 'month';
+        monthInput.value = `${appState.year}-${String(appState.month + 1).padStart(2, '0')}`;
+        renderControlTab();
+      });
+
+      // Modal de edição de dia
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditDayModal);
+      document.getElementById('cancelEditDayBtn').addEventListener('click', closeEditDayModal);
+      document.getElementById('editDayModal').addEventListener('click', (ev) => {
+        if (ev.target.id === 'editDayModal') closeEditDayModal();
+      });
+
+      const serviceInput = document.getElementById('dayServiceNumberInput');
+      const syncServiceFields = () => {
+        const raw = serviceInput.value.trim();
+        updateDayServicePreview(raw);
+        const svc = raw ? getServiceRecord(raw) : null;
+        if (svc) {
+          document.getElementById('dayNormalHoursInput').value = svc.workHoursLabel;
+          const lbl = document.getElementById('dayNormalHoursLabel');
+          if (lbl) lbl.textContent = `${svc.workHoursLabel}h`;
+        }
+      };
+      serviceInput.addEventListener('input', syncServiceFields);
+      serviceInput.addEventListener('change', syncServiceFields);
+
+      document.getElementById('dayNormalHoursInput').addEventListener('input', (ev) => {
+        const parsed = parseHHMMOrDecimalToHours(ev.target.value);
+        const lbl = document.getElementById('dayNormalHoursLabel');
+        if (lbl) lbl.textContent = `${formatHoursToHHMM(parsed)}h`;
+      });
+
+      document.getElementById('clearDayBtn').addEventListener('click', () => {
+        if (!appState.activeDateKey) return;
+        delete appState.entries[appState.activeDateKey];
+        saveEntries();
+        closeEditDayModal();
+        renderAll();
+        notify('Dia limpo.', 'warn');
+      });
+
+      document.getElementById('editDayForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!appState.activeDateKey) return;
+
+        try {
+          const serviceNumber = document.getElementById('dayServiceNumberInput').value.trim().toUpperCase();
+          const svc = serviceNumber ? getServiceRecord(serviceNumber) : null;
+          const rawNorm = document.getElementById('dayNormalHoursInput').value.trim();
+          const normalHours = svc ? svc.workHours : parseHHMMOrDecimalToHours(rawNorm);
+          const overtimeHours = Math.max(0, Number(document.getElementById('dayOvertimeHoursInput').value) || 0);
+          const notes = document.getElementById('dayNotesInput').value.trim();
+          const isHoliday = Boolean(document.getElementById('dayIsHolidayInput').checked);
+
+          const prev = appState.entries[appState.activeDateKey] || {};
+          const code = svc
+            ? inferShiftTypeFromService(svc)
+            : (serviceNumber ? 'CUSTOM' : (prev.code && SHIFT_CATALOG[prev.code] ? prev.code : 'M'));
+
+          appState.entries[appState.activeDateKey] = {
+            code,
+            customCode: code === 'CUSTOM' ? serviceNumber : '',
+            serviceNumber,
+            normalHours,
+            overtimeHours,
+            notes,
+            isHoliday,
+          };
+
+          saveEntries();
+          closeEditDayModal();
+          renderAll();
+          notify(`Dia guardado${serviceNumber ? ` (Serviço ${serviceNumber})` : ''}.`, 'success');
+        } catch (err) {
+          console.error('Erro ao guardar dia:', err);
+          notify('Não foi possível guardar o serviço deste dia.', 'error');
+        }
+      });
+
+      // Imprimir e Exportar CSV
+      document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+      document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        askConfirm(
+          'Repor escala vazia?',
+          'Todos os registos da escala serão limpos para começar de novo.',
+          () => {
+            appState.entries = buildDemoEntries();
+            saveEntries();
+            renderAll();
+            notify('Escala reposta.', 'info');
+          }
+        );
+      });
+
+      // Aba Definições (BD de Serviços)
+      document.getElementById('settingsSearchInput').addEventListener('input', renderSettingsServicesTable);
+
+      document.getElementById('settingsNewServiceBtn').addEventListener('click', () => {
+        document.getElementById('settingsFormTitle').textContent = 'Novo Serviço';
+        document.getElementById('settingsServiceForm').reset();
+        document.getElementById('svcBreakInput').value = '1:00';
+        document.getElementById('svcOffsetInput').value = '0';
+        document.getElementById('settingsServiceForm').classList.remove('hidden');
+        document.getElementById('svcCodeInput').focus();
+      });
+
+      document.getElementById('settingsCancelServiceBtn').addEventListener('click', () => {
+        document.getElementById('settingsServiceForm').classList.add('hidden');
+      });
+
+      document.getElementById('settingsServiceForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const code = document.getElementById('svcCodeInput').value.trim();
+        if (!code) return;
+        const entry = document.getElementById('svcEntryInput').value.trim() || '0:00';
+        const exit = document.getElementById('svcExitInput').value.trim() || '0:00';
+        const breakTime = document.getElementById('svcBreakInput').value.trim() || '0:00';
+        const rawWork = document.getElementById('svcWorkHoursInput').value.trim() || '0:00';
+        const workHours = parseHHMMOrDecimalToHours(rawWork);
+        const workHoursLabel = formatHoursToHHMM(workHours);
+        const exitDayOffset = Number(document.getElementById('svcOffsetInput').value) === 1 ? 1 : 0;
+
+        SERVICE_DATABASE[code] = {
+          service: code,
+          entry,
+          exit,
+          breakTime,
+          workHours,
+          workHoursLabel,
+          exitDayOffset,
+        };
+        saveServicesDb();
+        populateServicesDatalist();
+        document.getElementById('settingsServiceForm').classList.add('hidden');
+        renderSettingsServicesTable();
+        renderAll();
+        notify(`Serviço ${code} guardado na base de dados.`, 'success');
+      });
+
+      document.getElementById('settingsResetServicesBtn').addEventListener('click', () => {
+        askConfirm(
+          'Repor Base de Dados Original?',
+          'Todos os serviços personalizados ou editados serão substituídos pela lista original.',
+          () => {
+            Object.keys(SERVICE_DATABASE).forEach((k) => delete SERVICE_DATABASE[k]);
+            Object.assign(SERVICE_DATABASE, JSON.parse(JSON.stringify(window.__DEFAULT_SERVICES__ || {})));
+            localStorage.removeItem(STORAGE_KEYS.SERVICES);
+            populateServicesDatalist();
+            renderSettingsServicesTable();
+            renderAll();
+            notify('Base de dados de serviços reposta.', 'success');
+          }
+        );
+      });
+
+      document.getElementById('clearMonthBtn').addEventListener('click', () => {
+        const label = fmtMonthYear.format(new Date(appState.year, appState.month, 1));
+        const maxD = new Date(appState.year, appState.month + 1, 0).getDate();
+        askConfirm(
+          `Limpar dados de ${label}?`,
+          'Todos os turnos, horas e notas deste mês serão apagados.',
+          () => clearDayRange(1, maxD)
+        );
+      });
+
+      // Diálogo de confirmação
+      document.getElementById('confirmDialogCancel').addEventListener('click', hideConfirm);
+      document.getElementById('confirmDialog').addEventListener('click', (ev) => {
+        if (ev.target.id === 'confirmDialog') hideConfirm();
+      });
+      document.getElementById('confirmDialogOk').addEventListener('click', () => {
+        const cb = appState.pendingConfirm;
+        hideConfirm();
+        if (typeof cb === 'function') cb();
+      });
+
+      document.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          closeEditDayModal();
+          hideConfirm();
+        }
+      });
+
+      // Evita tentativas de navegação para fora do ficheiro único nas pré-visualizações do Canvas
+      document.addEventListener('click', (ev) => {
+        const link = ev.target.closest('a[href]');
+        if (!link) return;
+        const href = (link.getAttribute('href') || '').trim();
+        if (!href || href.startsWith('#')) {
+          ev.preventDefault();
+          return;
+        }
+        if (/^(https?:)?\/\//i.test(href)) {
+          ev.preventDefault();
+          try {
+            window.open(href, '_blank', 'noopener,noreferrer');
+          } catch (_) {
+            notify('Ligação externa bloqueada na pré-visualização.', 'info');
+          }
+        }
+      });
+    }
+
+    function boot() {
+      try {
+        populateServicesDatalist();
+        loadStorage();
+        renderWeekPatternInputs();
+        syncSimForm();
+        bindAllEvents();
+        renderAll();
+      } catch (err) {
+        console.error('Erro ao iniciar a aplicação:', err);
+        notify('Ocorreu um erro ao carregar os dados.', 'error');
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', boot);
+    } else {
+      boot();
+    }
+  </script>
+</body>
+</html>
