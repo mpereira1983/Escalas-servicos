@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Escala &amp; Controlo Salarial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            },
+            colors: {
+              page: '#f6f5f2',
+              surface: '#ffffff',
+              elevated: '#efede8',
+              line: '#e2dfd7',
+              petrol: {
+                50: '#eff6ff',
+                100: '#dbeafe',
+                600: '#1d4ed8',
+                700: '#2563eb',
+                800: '#1e40af',
+              },
+              royal: {
+                50: '#f5f3ff',
+                100: '#ede9fe',
+                600: '#7c3aed',
+                700: '#6d28d9',
+              },
+              amberwarm: {
+                50: '#fff7ed',
+                100: '#ffedd5',
+                600: '#ea580c',
+                700: '#c2410c',
+              },
+              leaf: {
+                50: '#f0fdfa',
+                100: '#ccfbf1',
+                600: '#0d9488',
+                700: '#0f766e',
+              }
+            },
+            boxShadow: {
+              card: '0 4px 20px -4px rgba(28, 25, 23, 0.06), 0 1px 2px 0 rgba(28, 25, 23, 0.04)',
+              float: '0 20px 45px -12px rgba(28, 25, 23, 0.16), 0 2px 6px 0 rgba(28, 25, 23, 0.05)',
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    @layer base {
+      html {
+        font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background-color: #f6f5f2;
+        color: #1c1917;
+        color-scheme: light;
+      }
+      body {
+        background-image:
+          radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.06), transparent 42%),
+          radial-gradient(circle at 88% 8%, rgba(234, 88, 12, 0.05), transparent 40%);
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-banner {
+        display: block !important;
+      }
+      .print-box {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-page text-slate-900 antialiased selection:bg-petrol-100 selection:text-petrol-800">
+
+  <div id="toastStack" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+  <div class="print-banner hidden mb-6 border-b border-slate-300 pb-4">
+    <h1 class="text-xl font-bold text-slate-900">Escala de Trabalho &amp; Controlo Salarial</h1>
+    <p id="printSubtitle" class="text-xs text-slate-600 mt-1"></p>
+  </div>
+
+  <!-- CABEÇALHO SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-line no-print">
+    <div class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 min-h-[68px] py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-petrol-700/15 border border-petrol-700/35 text-petrol-800 flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 truncate">
+            Escala &amp; Controlo Salarial
+          </h1>
+          <p id="headerSubtitle" class="text-xs text-slate-500 truncate hidden sm:block">
+            Planeamento de turnos, horas extra e estimativa salarial mensal em euros · Valor/hora: 4,75 €/h
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center rounded-xl bg-page border border-line p-1">
+          <button id="prevMonthBtn" type="button" title="Mês anterior" aria-label="Mês anterior"
+            class="p-2 rounded-lg text-slate-500 hover:bg-surface hover:text-petrol-700 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <span id="currentMonthLabel" class="px-3 py-1 text-xs sm:text-sm font-bold text-slate-900 capitalize min-w-[128px] text-center">
+            —
+          </span>
+
+          <button id="todayBtn" type="button" title="Ir para o mês de hoje"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold text-petrol-800 bg-petrol-50 hover:bg-petrol-100 border border-petrol-700/20 transition">
+            Hoje
+          </button>
+
+          <button id="nextMonthBtn" type="button" title="Mês seguinte" aria-label="Mês seguinte"
+            class="p-2 rounded-lg text-slate-500 hover:bg-surface hover:text-petrol-700 transition ml-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <button id="togglePatternDrawerBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-petrol-700 hover:bg-petrol-600 text-white shadow-xs transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h7" />
+          </svg>
+          <span>Padrão Semanal</span>
+        </button>
+
+        <button id="printReportBtn" type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-surface hover:bg-elevated text-slate-700 border border-line transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          <span class="hidden sm:inline">Imprimir</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- NAVEGAÇÃO POR ABAS -->
+    <nav aria-label="Separadores principais" class="flex flex-wrap items-center gap-2 border-b border-line pb-3 no-print">
+      <button id="tabBtnEscala" type="button" data-tab="escala"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-petrol-700 text-white transition">
+        <span>Escala &amp; Salário</span>
+      </button>
+      <button id="tabBtnSalario" type="button" data-tab="salario"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition">
+        <span>Salário</span>
+      </button>
+      <button id="tabBtnControlo" type="button" data-tab="controlo"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition">
+        <span>Relatórios</span>
+      </button>
+      <button id="tabBtnDefinicoes" type="button" data-tab="definicoes"
+        class="tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition">
+        <span>Definições</span>
+      </button>
+    </nav>
+
+    <!-- ABA 1: ESCALA & SALÁRIO -->
+    <div id="tabPanelEscala" class="space-y-6">
+      <section aria-label="Indicadores mensais" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Horas Trabalhadas</span>
+            <span class="w-9 h-9 rounded-xl bg-royal-50 border border-royal-600/20 text-royal-700 flex items-center justify-center font-bold text-xs">H</span>
+          </div>
+          <div id="kpiHoursWorked" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">0:00h</div>
+          <p id="kpiHoursDetail" class="mt-1.5 text-xs text-slate-500">0 dias de trabalho · 0:00h normais</p>
+        </div>
+
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Horas Extra</span>
+            <span class="w-9 h-9 rounded-xl bg-amberwarm-50 border border-amberwarm-600/20 text-amberwarm-700 flex items-center justify-center font-bold text-xs">+H</span>
+          </div>
+          <div id="kpiOvertimeHours" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-amberwarm-700">0:00h</div>
+          <p id="kpiOvertimeDetail" class="mt-1.5 text-xs font-medium text-amberwarm-700/90">Adicional extra: 0,00 €</p>
+        </div>
+
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Bruto Estimado</span>
+            <span class="w-9 h-9 rounded-xl bg-petrol-50 border border-petrol-700/20 text-petrol-800 flex items-center justify-center font-bold text-sm">€</span>
+          </div>
+          <div id="kpiGrossSalary" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-petrol-800">0,00 €</div>
+          <p id="kpiGrossDetail" class="mt-1.5 text-xs text-slate-500">Base + Extra + Sub. Refeição</p>
+        </div>
+
+        <div class="print-box bg-gradient-to-br from-surface to-leaf-50/70 rounded-2xl border border-leaf-700/30 p-5 shadow-card">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-leaf-700">Total Líquido Estimado</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-leaf-100 text-leaf-700 border border-leaf-700/20">Líquido</span>
+          </div>
+          <div id="kpiNetSalary" class="mt-2.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-leaf-700">0,00 €</div>
+          <p id="kpiNetDetail" class="mt-1.5 text-xs text-slate-500">Após IRS e Segurança Social</p>
+        </div>
+      </section>
+
+      <!-- PAINEL PADRÃO SEMANAL -->
+      <section id="weeklyPatternPanel" class="hidden bg-surface rounded-2xl border border-line p-5 shadow-card no-print">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-line">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Configuração do Padrão Semanal (Seg a Dom)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Defina o código de turno para cada dia da semana e aplique a um intervalo.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-quick-pattern="workweek" class="quick-pattern-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-royal-50 text-royal-700 border border-royal-600/20">Seg–Sex Manhã (M)</button>
+            <button type="button" data-quick-pattern="shifts" class="quick-pattern-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amberwarm-50 text-amberwarm-700 border border-amberwarm-600/20">Rotativo (M / T / N)</button>
+            <button type="button" data-quick-pattern="weekendShift" class="quick-pattern-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-petrol-50 text-petrol-800 border border-petrol-700/20">Inclui Sábado (T)</button>
+          </div>
+        </div>
+        <div id="weekPatternSelectors" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3 mt-4"></div>
+        <div class="mt-4 pt-4 border-t border-line flex flex-wrap items-end justify-between gap-4">
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label for="patternStartDay" class="block text-[11px] font-semibold text-slate-600 mb-1">Dia Inicial</label>
+              <input id="patternStartDay" type="number" min="1" max="31" value="1" class="w-20 rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900" />
+            </div>
+            <div>
+              <label for="patternEndDay" class="block text-[11px] font-semibold text-slate-600 mb-1">Dia Final</label>
+              <input id="patternEndDay" type="number" min="1" max="31" value="7" class="w-20 rounded-xl bg-page border border-line px-3 py-2 text-xs font-semibold text-slate-900" />
+            </div>
+            <button id="applyPatternRangeBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white">Preencher Intervalo</button>
+            <button id="applyPatternWholeMonthBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-elevated hover:bg-slate-200 text-slate-700 border border-line">Aplicar a Todo o Mês</button>
+          </div>
+          <button id="closePatternPanelBtn" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-900 hover:bg-elevated">Fechar</button>
+        </div>
+      </section>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8 space-y-6">
+          <section class="print-box bg-surface rounded-2xl border border-line p-4 sm:p-6 shadow-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-line">
+              <div>
+                <h2 id="calendarHeading" class="text-lg font-bold tracking-tight text-slate-900 capitalize">Calendário Mensal</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Clique em qualquer dia para editar serviço, horas, feriado ou notas.</p>
+              </div>
+              <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-elevated text-slate-700 border border-line text-[11px] font-semibold">
+                <span class="font-bold">#</span> Nº Serviço / FJ / FI / GRV
+              </span>
+            </div>
+
+            <div class="my-4 p-3 rounded-xl bg-page border border-line flex flex-wrap items-center justify-between gap-3 no-print">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-semibold text-slate-700">Intervalo (dias):</span>
+                <input id="quickRangeStart" type="number" min="1" max="31" value="1" class="w-16 rounded-lg bg-surface border border-line px-2 py-1.5 text-xs font-semibold text-center" />
+                <span class="text-slate-400">a</span>
+                <input id="quickRangeEnd" type="number" min="1" max="31" value="7" class="w-16 rounded-lg bg-surface border border-line px-2 py-1.5 text-xs font-semibold text-center" />
+                <button id="quickFillRangeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white">Preencher com Padrão</button>
+                <button id="quickClearRangeBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Limpar Intervalo</button>
+              </div>
+              <button id="quickOpenPatternBtn" type="button" class="text-xs font-semibold text-petrol-700 hover:text-petrol-800 underline underline-offset-2">Editar padrão semanal</button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+              <div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div><div>Dom</div>
+            </div>
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+          </section>
+        </div>
+
+        <aside class="lg:col-span-4 space-y-6">
+          <section class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+            <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-line">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Estimativa Salarial Mensal</h2>
+                <p id="summaryMonthSettingsBadge" class="text-xs text-slate-500">Parâmetros isolados por mês</p>
+              </div>
+              <button id="gotoSalaryConfigBtn" type="button" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-petrol-50 hover:bg-petrol-100 text-petrol-800 border border-petrol-700/20 no-print">Configurar</button>
+            </div>
+
+            <div class="mt-4 pt-1 space-y-2 text-xs sm:text-sm">
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Vencimento Base</span>
+                <span id="sumBase" class="font-semibold text-slate-900">0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-rose-600 text-xs">
+                <span>Descontos (Greve, Falta, etc.<span id="sumUnpaidDaysLabel"></span>)</span>
+                <span id="sumOtherDeductions">-0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Sub. Alimentação (<span id="sumMealDays">0</span> dias · <span id="sumMealModeLabel">Cartão</span>)</span>
+                <span id="sumMeal" class="font-semibold text-royal-700">+0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Sub. Transporte</span>
+                <span id="sumTransport" class="font-semibold text-slate-800">+0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Prémio Disp. + Disp. Pls.</span>
+                <span id="sumDisp" class="font-semibold text-slate-800">+0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Horas Noturnas (<span id="sumNightHours">0:00</span>)</span>
+                <span id="sumNightPay" class="font-semibold text-amberwarm-700">+0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Sub. Condução</span>
+                <span id="sumCondPay" class="font-semibold text-slate-800">+0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Feriados / Folgas Trab.</span>
+                <span id="sumHolidayPay" class="font-semibold text-leaf-700">+0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-600">
+                <span>Horas Extra (<span id="sumOtHours">0,0h</span>)</span>
+                <span id="sumOvertime" class="font-semibold text-amberwarm-700">+0,00 €</span>
+              </div>
+
+              <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-petrol-50 border border-petrol-700/20 text-petrol-800 font-bold">
+                <span>Total Bruto</span>
+                <span id="sumGross">0,00 €</span>
+              </div>
+
+              <div class="flex items-center justify-between text-slate-600 text-xs">
+                <span>Sujeito IRS / SS</span>
+                <span id="sumTaxable" class="font-semibold text-slate-800">0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-rose-600 text-xs">
+                <span>Retenção IRS (<span id="sumIrsLabel">0,0</span>%)</span>
+                <span id="sumIrs">-0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-rose-600 text-xs">
+                <span>Segurança Social (<span id="sumSsLabel">0,0</span>%)</span>
+                <span id="sumSs">-0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-rose-600 text-xs">
+                <span>Seguros</span>
+                <span id="sumInsurance">-0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-rose-600 text-xs">
+                <span>Sindicato (2%)</span>
+                <span id="sumUnion">-0,00 €</span>
+              </div>
+              <div class="flex items-center justify-between text-rose-600 text-xs">
+                <span>Desc. Judiciais (Penhora)</span>
+                <span id="sumJudicial">-0,00 €</span>
+              </div>
+
+              <div class="flex items-center justify-between pt-3 border-t border-line">
+                <div>
+                  <div class="font-bold text-slate-900 text-sm">Valor a Receber</div>
+                  <div class="mt-1 space-y-0.5 text-[11px] text-slate-600">
+                    <div>Na conta: <span id="sumNetBank" class="font-semibold text-slate-900">0,00 €</span></div>
+                    <div>Em cartão: <span id="sumNetCard" class="font-semibold text-royal-700">0,00 €</span></div>
+                  </div>
+                </div>
+                <div id="sumNet" class="text-xl font-extrabold text-leaf-700">0,00 €</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-5">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div>
+                  <h2 class="text-base font-bold tracking-tight text-slate-900">Líquido Estimado (6 Meses)</h2>
+                  <p class="text-xs text-slate-500">Evolução mensal até ao mês selecionado</p>
+                </div>
+                <span class="text-[11px] font-bold text-petrol-800 bg-petrol-50 border border-petrol-700/20 px-2 py-0.5 rounded-md">SVG</span>
+              </div>
+              <div class="w-full overflow-x-auto rounded-xl bg-page border border-line p-2">
+                <svg id="sixMonthsChart" viewBox="0 0 380 185" class="w-full h-auto min-w-[260px] select-none"></svg>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-line space-y-2.5 no-print">
+              <div class="grid grid-cols-2 gap-2.5">
+                <button id="exportCsvBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-petrol-700 hover:bg-petrol-600 text-white">Exportar CSV</button>
+                <button id="resetDemoBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold bg-surface hover:bg-elevated text-slate-700 border border-line">Repor Exemplo</button>
+              </div>
+              <button id="clearMonthBtn" type="button" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200">Limpar Dados do Mês</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <!-- ABA 2: SALÁRIO -->
+    <section id="tabPanelSalario" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+          <div class="flex items-center justify-between gap-2 pb-3.5 border-b border-line">
+            <div>
+              <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Cálculo do Salário</h2>
+              <p id="salaryTabSubtitle" class="text-xs text-slate-500">Parâmetros deste mês · Escala do mês anterior</p>
+            </div>
+            <span id="salaryMonthBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-petrol-50 text-petrol-800 border border-petrol-700/20">Mês</span>
+          </div>
+
+          <details class="rounded-xl bg-page border border-line p-3 group">
+            <summary class="cursor-pointer select-none flex items-center justify-between text-xs font-semibold text-slate-700">
+              <span>Configurar parâmetros de cálculo (apenas este mês)</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform">▾</span>
+            </summary>
+
+            <form id="simForm" class="mt-3.5 pt-3 border-t border-line space-y-3.5 text-xs">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="baseSalaryInput" class="block font-semibold text-slate-700 mb-1">Salário Base Mensal (€)</label>
+                  <input id="baseSalaryInput" type="number" step="0.01" min="0" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900" />
+                </div>
+                <div>
+                  <label for="hourlyRateInput" class="block font-semibold text-slate-700 mb-1">Valor / Hora (€/h)</label>
+                  <input id="hourlyRateInput" type="number" step="0.01" min="0" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900" />
+                  <label class="mt-1 inline-flex items-center gap-1.5 cursor-pointer select-none text-[11px] text-slate-500">
+                    <input id="autoHourlyRateCheckbox" type="checkbox" class="rounded bg-surface border-line text-petrol-700" />
+                    <span>Automático (Base / 240h)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="overtimeMultInput" class="block font-semibold text-slate-700 mb-1">Multiplicador Horas Extra</label>
+                  <select id="overtimeMultInput" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900">
+                    <option value="1.25">1,25x (+25%)</option>
+                    <option value="1.5">1,50x (+50%)</option>
+                    <option value="1.75">1,75x (+75%)</option>
+                    <option value="2">2,00x (+100%)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="mealDailyInput" class="block font-semibold text-slate-700 mb-1">Sub. Alimentação / Dia (€)</label>
+                  <input id="mealDailyInput" type="number" step="0.01" min="0" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label for="mealModeSelect" class="block font-semibold text-slate-700 mb-1">Modalidade Sub.</label>
+                  <select id="mealModeSelect" class="w-full rounded-xl bg-surface border border-line px-2.5 py-2 text-xs font-semibold text-slate-900">
+                    <option value="card">Cartão</option>
+                    <option value="cash">Dinheiro</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="irsRateInput" class="block font-semibold text-slate-700 mb-1">Taxa IRS (%)</label>
+                  <input id="irsRateInput" type="number" step="0.1" min="0" max="60" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-xs font-semibold text-slate-900" />
+                </div>
+                <div>
+                  <label for="ssRateInput" class="block font-semibold text-slate-700 mb-1">Seg. Social (%)</label>
+                  <input id="ssRateInput" type="number" step="0.1" min="0" max="60" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-xs font-semibold text-slate-900" />
+                </div>
+              </div>
+
+              <div>
+                <label for="otherDeductionsInput" class="block font-semibold text-slate-700 mb-1">Descontos (Greve, Falta, etc.) (€)</label>
+                <input id="otherDeductionsInput" type="number" step="0.01" min="0" placeholder="0,00" class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-semibold text-slate-900" />
+              </div>
+
+              <div class="rounded-xl bg-surface border border-line p-3 space-y-1.5">
+                <label for="garnishmentModeSelect" class="block font-bold text-slate-700">Penhora / Desconto Judicial</label>
+                <select id="garnishmentModeSelect" class="w-full rounded-xl bg-page border border-line px-3 py-2 text-xs sm:text-sm font-semibold text-slate-900">
+                  <option value="none">Sem penhora</option>
+                  <option value="1/6">Penhora 1/6</option>
+                  <option value="1/3">Penhora 1/3</option>
+                </select>
+                <p class="text-[11px] text-slate-500">Aplicada sobre o rendimento líquido penhorável (após IRS e Segurança Social).</p>
+              </div>
+            </form>
+          </details>
+
+          <div class="space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center justify-between text-slate-600"><span>Vencimento Base</span><span id="salBase" class="font-semibold text-slate-900">0,00 €</span></div>
+            <div class="flex items-center justify-between text-rose-600 text-xs"><span>Descontos (Greve, Falta, etc.<span id="salUnpaidDaysLabel"></span>)</span><span id="salOtherDeductions">-0,00 €</span></div>
+            <div class="flex items-center justify-between text-slate-600"><span>Sub. Alimentação (<span id="salMealDays">0</span> dias)</span><span id="salMeal" class="font-semibold text-royal-700">+0,00 €</span></div>
+            <div class="flex items-center justify-between text-slate-600"><span>Sub. Transporte</span><span id="salTransport" class="font-semibold text-slate-800">+0,00 €</span></div>
+            <div class="flex items-center justify-between text-slate-600"><span>Prémio Disp. + Disp. Pls.</span><span id="salDisp" class="font-semibold text-slate-800">+0,00 €</span></div>
+            <div class="flex items-center justify-between text-slate-600"><span>Horas Noturnas (<span id="salNightHours">0:00</span>)</span><span id="salNightPay" class="font-semibold text-amberwarm-700">+0,00 €</span></div>
+            <div class="flex items-center justify-between text-slate-600"><span>Sub. Condução</span><span id="salCondPay" class="font-semibold text-slate-800">+0,00 €</span></div>
+            <div class="flex items-center justify-between text-slate-600"><span>Feriados / Folgas Trab.</span><span id="salHolidayPay" class="font-semibold text-leaf-700">+0,00 €</span></div>
+            <div class="flex items-center justify-between text-slate-600"><span>Horas Extra (<span id="salOtHours">0,0h</span>)</span><span id="salOvertime" class="font-semibold text-amberwarm-700">+0,00 €</span></div>
+            <div class="flex items-center justify-between py-2 px-3 rounded-xl bg-petrol-50 border border-petrol-700/20 text-petrol-800 font-bold"><span>Total Bruto</span><span id="salGross">0,00 €</span></div>
+            <div class="flex items-center justify-between text-rose-600 text-xs"><span>Retenção IRS</span><span id="salIrs">-0,00 €</span></div>
+            <div class="flex items-center justify-between text-rose-600 text-xs"><span>Segurança Social</span><span id="salSs">-0,00 €</span></div>
+            <div class="flex items-center justify-between text-rose-600 text-xs"><span>Seguros</span><span id="salInsurance">-0,00 €</span></div>
+            <div class="flex items-center justify-between text-rose-600 text-xs"><span>Sindicato</span><span id="salUnion">-0,00 €</span></div>
+            <div class="flex items-center justify-between text-rose-600 text-xs"><span id="salJudicialLabel">Penhora</span><span id="salJudicial">-0,00 €</span></div>
+            <div class="flex items-center justify-between pt-3 border-t border-line">
+              <div>
+                <div class="font-bold text-slate-900 text-sm">Valor a Receber</div>
+                <div class="mt-1 space-y-0.5 text-[11px] text-slate-600">
+                  <div>Na conta: <span id="salNetBank" class="font-semibold text-slate-900">0,00 €</span></div>
+                  <div>Em cartão: <span id="salNetCard" class="font-semibold text-royal-700">0,00 €</span></div>
+                </div>
+              </div>
+              <div id="salNet" class="text-xl font-extrabold text-leaf-700">0,00 €</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-line">
+            <div>
+              <h2 id="salaryPrevCalendarHeading" class="text-base sm:text-lg font-bold tracking-tight text-slate-900 capitalize">Escala de Referência (Mês Anterior)</h2>
+              <p class="text-xs text-slate-500">Cópia apenas para consulta — sem possibilidade de edição.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-elevated text-slate-700 border border-line">Só leitura</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
+            <div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div><div>Dom</div>
+          </div>
+          <div id="salaryPrevCalendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 3: RELATÓRIOS -->
+    <section id="tabPanelControlo" class="hidden space-y-6">
+      <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-line">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Relatórios de Serviços Realizados</h2>
+            <p class="text-xs text-slate-500">Consulte os serviços feitos, quantas vezes foram realizados e o total de horas.</p>
+          </div>
+          <button id="controlResetFiltersBtn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-elevated border border-line">Limpar Filtros</button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end text-xs">
+          <div>
+            <label for="controlFilterMode" class="block font-semibold text-slate-700 mb-1">Tipo de Filtro</label>
+            <select id="controlFilterMode" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold">
+              <option value="month">Por Mês</option>
+              <option value="range">Entre Datas</option>
+              <option value="all">Todos os Registos</option>
+            </select>
+          </div>
+          <div id="controlMonthWrap">
+            <label for="controlMonthInput" class="block font-semibold text-slate-700 mb-1">Mês</label>
+            <input id="controlMonthInput" type="month" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold" />
+          </div>
+          <div id="controlStartWrap" class="hidden">
+            <label for="controlStartDate" class="block font-semibold text-slate-700 mb-1">Data Inicial</label>
+            <input id="controlStartDate" type="date" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold" />
+          </div>
+          <div id="controlEndWrap" class="hidden">
+            <label for="controlEndDate" class="block font-semibold text-slate-700 mb-1">Data Final</label>
+            <input id="controlEndDate" type="date" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label for="controlSortSelect" class="block font-semibold text-slate-700 mb-1">Ordenação</label>
+            <select id="controlSortSelect" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold">
+              <option value="service_asc" selected>Serviço (Ascendente)</option>
+              <option value="service_desc">Serviço (Descendente)</option>
+              <option value="count_desc">Nº de Vezes (Maior → Menor)</option>
+              <option value="count_asc">Nº de Vezes (Menor → Maior)</option>
+              <option value="reserve_first">Reservas Primeiro</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- BANNERS DE RESERVAS E SERVIÇOS DE 6 HORAS -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- BANNER DE RESERVAS EFETUADAS -->
+        <div class="print-box rounded-2xl bg-gradient-to-r from-amberwarm-50 to-surface border border-amberwarm-600/30 p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amberwarm-100 border border-amberwarm-600/30 text-amberwarm-700 flex items-center justify-center font-extrabold text-sm shrink-0">
+              R
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Reservas Efetuadas</h3>
+              <p class="text-xs text-slate-500">Total de dias com serviços marcados como Reserva no período filtrado</p>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="ctrlReservesCount" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-amberwarm-700">0</span>
+            <span id="ctrlReservesLabel" class="text-xs font-semibold text-amberwarm-700/80">reservas</span>
+          </div>
+        </div>
+
+        <!-- BANNER DE HORAS DE CONDUÇÃO EM RESERVA -->
+        <div class="print-box rounded-2xl bg-gradient-to-r from-royal-50 to-surface border border-royal-600/30 p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-royal-100 border border-royal-600/30 text-royal-700 flex items-center justify-center font-extrabold text-sm shrink-0">
+              HR
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Condução em Reserva</h3>
+              <p class="text-xs text-slate-500">Total de horas de condução efetuadas em serviços de Reserva</p>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="ctrlReserveDrivingHours" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-royal-700">0:00h</span>
+          </div>
+        </div>
+
+        <!-- BANNER DE SERVIÇOS DE 6 HORAS -->
+        <div class="print-box rounded-2xl bg-gradient-to-r from-petrol-50 to-surface border border-petrol-700/30 p-5 shadow-card flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-petrol-100 border border-petrol-700/30 text-petrol-800 flex items-center justify-center font-extrabold text-sm shrink-0">
+              6H
+            </div>
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-slate-900">Serviços de 6 Horas</h3>
+              <p class="text-xs text-slate-500">Total de dias com serviços de 6:00h realizados no período filtrado</p>
+            </div>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span id="ctrlSixHourCount" class="text-3xl sm:text-4xl font-extrabold tracking-tight text-petrol-800">0</span>
+            <span id="ctrlSixHourLabel" class="text-xs font-semibold text-petrol-800/80">serviços</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Serviços Distintos</span>
+          <div id="ctrlDistinctServices" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">0</div>
+        </div>
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total de Vezes Feitos</span>
+          <div id="ctrlTotalCount" class="mt-2 text-2xl sm:text-3xl font-extrabold text-petrol-800">0</div>
+        </div>
+        <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Horas Trabalhadas</span>
+          <div id="ctrlTotalHours" class="mt-2 text-2xl sm:text-3xl font-extrabold text-leaf-700">0:00h</div>
+          <p id="ctrlHoursBreakdown" class="mt-1 text-xs text-slate-500">0:00h normais + 0:00h extra</p>
+        </div>
+      </div>
+
+      <div class="print-box bg-surface rounded-2xl border border-line shadow-card overflow-hidden">
+        <div class="px-5 py-4 border-b border-line flex items-center justify-between">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">Detalhe por Serviço</h3>
+          <span id="ctrlRowsBadge" class="text-[11px] font-bold text-slate-600 bg-elevated border border-line px-2.5 py-1 rounded-full">0 registos</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-elevated border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Serviço</th>
+                <th class="py-3 px-4 text-center">Reserva</th>
+                <th class="py-3 px-4 text-right">Nº de Vezes</th>
+              </tr>
+            </thead>
+            <tbody id="controlTableBody" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABA 4: DEFINIÇÕES -->
+    <section id="tabPanelDefinicoes" class="hidden space-y-6">
+      <div class="print-box bg-surface rounded-2xl border border-line p-5 shadow-card space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-line">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">Definições — Base de Dados de Serviços</h2>
+            <p class="text-xs text-slate-500">Pesquise, adicione ou edite serviços (inclui FJ, FI, GRV, DO, DC).</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="settingsNewServiceBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-petrol-700 text-white">+ Novo Serviço</button>
+            <button id="settingsResetServicesBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-elevated border border-line">Repor BD Original</button>
+          </div>
+        </div>
+        <form id="settingsServiceForm" class="hidden rounded-xl bg-page border border-line p-4 space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <h3 id="settingsFormTitle" class="text-sm font-bold text-slate-900">Adicionar / Editar Serviço</h3>
+            <button id="settingsCancelServiceBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-900">Fechar</button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-7 gap-3">
+            <div><label for="svcCodeInput" class="block font-semibold mb-1">Nº Serviço</label><input id="svcCodeInput" type="text" required class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-bold" /></div>
+            <div><label for="svcEntryInput" class="block font-semibold mb-1">Entrada</label><input id="svcEntryInput" type="text" required class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold" /></div>
+            <div><label for="svcExitInput" class="block font-semibold mb-1">Saída</label><input id="svcExitInput" type="text" required class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold" /></div>
+            <div><label for="svcBreakInput" class="block font-semibold mb-1">Refeição</label><input id="svcBreakInput" type="text" value="1:00" class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold" /></div>
+            <div><label for="svcWorkHoursInput" class="block font-semibold mb-1">Horas (H:MM)</label><input id="svcWorkHoursInput" type="text" required class="w-full rounded-xl bg-surface border border-line px-3 py-2 font-semibold" /></div>
+            <div><label for="svcOffsetInput" class="block font-semibold mb-1">Dia Saída</label><select id="svcOffsetInput" class="w-full rounded-xl bg-surface border border-line px-2.5 py-2 font-semibold"><option value="0">Mesmo dia</option><option value="1">+1 dia</option></select></div>
+            <div class="flex flex-col justify-end">
+              <label class="inline-flex items-center gap-2 rounded-xl bg-surface border border-line px-3 py-2 font-semibold text-amberwarm-700 cursor-pointer select-none">
+                <input id="svcIsReserveInput" type="checkbox" class="rounded bg-page border-line text-amberwarm-600 focus:ring-amberwarm-600" />
+                <span>Reserva</span>
+              </label>
+            </div>
+          </div>
+          <div class="flex justify-end"><button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-leaf-700 text-white">Guardar Serviço</button></div>
+        </form>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <input id="settingsSearchInput" type="search" placeholder="Pesquisar serviço (ex: 248, FJ, FI, GRV)..." class="w-full sm:w-80 rounded-xl bg-page border border-line px-3.5 py-2 text-xs font-medium" />
+          <span id="settingsServicesCount" class="text-[11px] font-bold text-slate-600 bg-elevated border border-line px-2.5 py-1 rounded-full">0 serviços</span>
+        </div>
+      </div>
+
+      <div class="print-box bg-surface rounded-2xl border border-line shadow-card overflow-hidden">
+        <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="sticky top-0 bg-elevated border-b border-line text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              <tr>
+                <th class="py-3 px-4">Serviço</th><th class="py-3 px-4">Entrada</th><th class="py-3 px-4">Saída</th>
+                <th class="py-3 px-4">Refeição</th><th class="py-3 px-4">Horas Trabalho</th><th class="py-3 px-4 text-center">Dia Saída</th>
+                <th class="py-3 px-4 text-center">Reserva</th><th class="py-3 px-4 text-right no-print">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="settingsServicesTableBody" class="divide-y divide-line"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL EDIÇÃO DIA -->
+  <div id="editDayModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs no-print" role="dialog" aria-modal="true">
+    <div class="w-full max-w-md rounded-2xl bg-surface border border-line shadow-float overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-line bg-elevated/80">
+        <div>
+          <h3 id="editDayModalTitle" class="text-base font-bold text-slate-900 capitalize">Editar Dia</h3>
+          <p class="text-xs text-slate-500">Defina o serviço, horas, feriado ou notas</p>
+        </div>
+        <button id="closeEditModalBtn" type="button" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-900">✕</button>
+      </div>
+
+      <form id="editDayForm" class="p-5 space-y-4 text-xs sm:text-sm">
+        <div class="rounded-xl bg-page border border-line p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="dayServiceNumberInput" class="text-xs font-bold text-petrol-800">Número do Serviço / Código</label>
+            <span id="dayServiceStatusBadge" class="text-[11px] font-semibold text-slate-500">Opcional</span>
+          </div>
+          <input id="dayServiceNumberInput" list="servicesDatalist" type="text" autocapitalize="characters" maxlength="10" placeholder="Ex: 200, DO, DC, FE, GRV, FJ, FI..." class="w-full rounded-xl bg-surface border border-line px-3 py-2 text-sm font-bold text-slate-900" />
+          <datalist id="servicesDatalist"></datalist>
+          <div id="dayServicePreviewCard" class="hidden rounded-lg bg-surface border border-line px-3 py-2 text-[11px] text-slate-600"></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="dayNormalHoursInput" class="text-xs font-semibold text-slate-700">Horas Normais</label>
+              <span id="dayNormalHoursLabel" class="text-[11px] font-bold text-petrol-700"></span>
+            </div>
+            <input id="dayNormalHoursInput" type="text" placeholder="7:55" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold" />
+          </div>
+          <div>
+            <label for="dayOvertimeHoursInput" class="block text-xs font-semibold text-slate-700 mb-1">Horas Extra</label>
+            <input id="dayOvertimeHoursInput" type="number" step="0.01" min="0" max="24" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-semibold" />
+          </div>
+        </div>
+        <div id="dayReserveDrivingWrap" class="hidden rounded-xl bg-amberwarm-50/70 border border-amberwarm-600/30 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-amberwarm-700">Condução em Reserva (Múltiplas Linhas)</div>
+              <div class="text-[11px] text-amberwarm-700/80">Serviço · Rota · Hora Início · Hora Fim</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="dayReserveDrivingTotalBadge" class="px-2 py-0.5 rounded-md bg-royal-100 text-royal-700 text-[11px] font-bold">0:00h</span>
+              <button id="addReserveLegBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amberwarm-600 hover:bg-amberwarm-700 text-white text-[11px] font-bold">+ Linha</button>
+            </div>
+          </div>
+          <div id="dayReserveLegsList" class="space-y-2"></div>
+        </div>
+
+        <div>
+          <label for="dayNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Notas</label>
+          <input id="dayNotesInput" type="text" maxlength="120" class="w-full rounded-xl bg-page border border-line px-3 py-2 font-medium" />
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-amberwarm-700 cursor-pointer">
+          <input id="dayIsHolidayInput" type="checkbox" class="rounded bg-page border-line text-amberwarm-600" />
+          <span>Marcar este dia como Feriado</span>
+        </label>
+
+        <div class="flex items-center justify-between pt-3 border-t border-line">
+          <button id="clearDayBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50">Limpar Dia</button>
+          <div class="flex items-center gap-2">
+            <button id="cancelEditDayBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-elevated border border-line">Cancelar</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-semibold bg-petrol-700 text-white">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONFIRMAÇÃO -->
+  <div id="confirmDialog" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs no-print" role="dialog" aria-modal="true">
+    <div class="w-full max-w-sm rounded-2xl bg-surface border border-line p-5 shadow-float space-y-4">
+      <h3 id="confirmDialogTitle" class="text-base font-bold text-slate-900">Confirmar ação</h3>
+      <p id="confirmDialogText" class="text-xs sm:text-sm text-slate-500"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="confirmDialogCancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-elevated border border-line">Cancelar</button>
+        <button id="confirmDialogOk" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      ENTRIES: 'escala_salarial_entries_v3',
+      SETTINGS: 'escala_salarial_settings_v2',
+      MONTHLY_SETTINGS: 'escala_salarial_monthly_settings_v1',
+      PATTERN: 'escala_salarial_pattern_v2',
+      SERVICES: 'escala_salarial_services_v1',
+    };
+
+    const SERVICE_DATABASE = {
+      '200': { service: '200', rotation: '—', entry: '04:30', exit: '13:30', breakTime: '1:00', mealInterval: '08:30 - 09:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '201': { service: '201', rotation: '1', entry: '04:40', exit: '10:40', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '202': { service: '202', rotation: '15', entry: '04:45', exit: '10:45', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '203': { service: '203', rotation: '16', entry: '04:45', exit: '10:45', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '204': { service: '204', rotation: '11, 12', entry: '04:50', exit: '12:50', breakTime: '1:00', mealInterval: '07:40 - 08:40', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '205': { service: '205', rotation: '2, 14', entry: '05:00', exit: '13:00', breakTime: '1:00', mealInterval: '09:40 - 10:40', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '206': { service: '206', rotation: '1, 12', entry: '05:00', exit: '13:00', breakTime: '1:00', mealInterval: '09:00 - 10:00', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '207': { service: '207', rotation: '3', entry: '05:25', exit: '11:25', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '208': { service: '208', rotation: '16, 17', entry: '05:30', exit: '15:00', breakTime: '1:30', mealInterval: '09:10 - 10:40', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '209': { service: '209', rotation: '5, 18', entry: '05:30', exit: '14:15', breakTime: '1:00', mealInterval: '10:20 - 11:20', workHours: 7.75, workHoursLabel: '7:45', exitDayOffset: 0 },
+      '210': { service: '210', rotation: '4', entry: '05:45', exit: '11:45', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '211': { service: '211', rotation: '17, 19', entry: '05:45', exit: '14:50', breakTime: '1:15', mealInterval: '10:35 - 11:50', workHours: 7.833333333333333, workHoursLabel: '7:50', exitDayOffset: 0 },
+      '212': { service: '212', rotation: '5', entry: '06:00', exit: '12:00', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '213': { service: '213', rotation: '4, 20', entry: '06:00', exit: '14:00', breakTime: '1:00', mealInterval: '10:10 - 11:10', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '214': { service: '214', rotation: '19, 21', entry: '06:10', exit: '15:15', breakTime: '1:05', mealInterval: '09:25 - 10:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '215': { service: '215', rotation: '6, 7', entry: '06:10', exit: '15:20', breakTime: '1:30', mealInterval: '10:00 - 11:30', workHours: 7.666666666666667, workHoursLabel: '7:40', exitDayOffset: 0 },
+      '216': { service: '216', rotation: '7', entry: '06:00', exit: '12:00', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '217': { service: '217', rotation: '8, 11', entry: '06:20', exit: '14:30', breakTime: '1:00', mealInterval: '10:00 - 11:00', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 0 },
+      '218': { service: '218', rotation: '6, 13', entry: '06:20', exit: '15:00', breakTime: '1:40', mealInterval: '10:00 - 11:40', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '219': { service: '219', rotation: '3, 9', entry: '06:30', exit: '15:10', breakTime: '1:40', mealInterval: '10:10 - 11:50', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '220': { service: '220', rotation: '2, 10', entry: '06:30', exit: '15:30', breakTime: '1:00', mealInterval: '10:30 - 11:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '221': { service: '221', rotation: '13, 14', entry: '06:30', exit: '15:45', breakTime: '1:30', mealInterval: '11:00 - 12:30', workHours: 7.75, workHoursLabel: '7:45', exitDayOffset: 0 },
+      '222': { service: '222', rotation: '11, 12', entry: '07:20', exit: '15:40', breakTime: '1:00', mealInterval: '11:30 - 12:30', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 0 },
+      '223': { service: '223', rotation: '17, 21', entry: '09:00', exit: '17:00', breakTime: '1:00', mealInterval: '12:15 - 13:15', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 0 },
+      '224': { service: '224', rotation: '19, 21', entry: '09:10', exit: '18:05', breakTime: '2:00', mealInterval: '13:15 - 15:15', workHours: 6.916666666666667, workHoursLabel: '6:55', exitDayOffset: 0 },
+      '225': { service: '225', rotation: '15, 16', entry: '12:00', exit: '21:00', breakTime: '1:00', mealInterval: '15:30 - 16:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '226': { service: '226', rotation: '18', entry: '12:00', exit: '21:00', breakTime: '1:00', mealInterval: '15:30 - 16:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '227': { service: '227', rotation: '20', entry: '12:20', exit: '18:20', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '228': { service: '228', rotation: '1, 4', entry: '12:35', exit: '21:20', breakTime: '1:00', mealInterval: '16:40 - 17:40', workHours: 7.75, workHoursLabel: '7:45', exitDayOffset: 0 },
+      '229': { service: '229', rotation: '17, 21', entry: '14:40', exit: '20:40', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '230': { service: '230', rotation: '—', entry: '12:00', exit: '21:00', breakTime: '1:00', mealInterval: '15:30 - 16:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '231': { service: '231', rotation: '4, 11', entry: '13:50', exit: '21:45', breakTime: '1:00', mealInterval: '17:45 - 18:45', workHours: 6.916666666666667, workHoursLabel: '6:55', exitDayOffset: 0 },
+      '232': { service: '232', rotation: '5, 12', entry: '14:00', exit: '22:20', breakTime: '1:00', mealInterval: '18:55 - 19:55', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 0 },
+      '233': { service: '233', rotation: '5, 14', entry: '14:00', exit: '22:30', breakTime: '1:00', mealInterval: '17:50 - 18:50', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 0 },
+      '234': { service: '234', rotation: '11, 14', entry: '12:55', exit: '18:55', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '235': { service: '235', rotation: '2', entry: '15:10', exit: '21:10', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '236': { service: '236', rotation: '13', entry: '15:15', exit: '21:15', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '237': { service: '237', rotation: '1', entry: '16:30', exit: '22:30', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '238': { service: '238', rotation: '12, 13', entry: '16:25', exit: '00:25', breakTime: '1:00', mealInterval: '20:10 - 21:10', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 1 },
+      '239': { service: '239', rotation: '3, 4', entry: '16:30', exit: '00:30', breakTime: '1:00', mealInterval: '20:10 - 21:10', workHours: 7.0, workHoursLabel: '7:00', exitDayOffset: 1 },
+      '240': { service: '240', rotation: '2, 6', entry: '16:30', exit: '00:40', breakTime: '1:00', mealInterval: '20:20 - 21:20', workHours: 7.166666666666667, workHoursLabel: '7:10', exitDayOffset: 1 },
+      '241': { service: '241', rotation: '19', entry: '18:53', exit: '00:53', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 1 },
+      '242': { service: '242', rotation: '17', entry: '16:30', exit: '00:45', breakTime: '1:00', mealInterval: '19:25 - 20:25', workHours: 7.25, workHoursLabel: '7:15', exitDayOffset: 1 },
+      '243': { service: '243', rotation: '1, 7, 14', entry: '16:50', exit: '02:05', breakTime: '1:15', mealInterval: '20:35 - 21:50', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '244': { service: '244', rotation: '15, 20', entry: '16:35', exit: '01:00', breakTime: '1:05', mealInterval: '21:35 - 22:40', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 1 },
+      '245': { service: '245', rotation: '8, 12', entry: '16:50', exit: '02:20', breakTime: '1:30', mealInterval: '20:30 - 22:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '246': { service: '246', rotation: '9, 11', entry: '17:00', exit: '02:00', breakTime: '1:00', mealInterval: '20:40 - 21:40', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '247': { service: '247', rotation: '5, 10', entry: '17:00', exit: '02:20', breakTime: '1:20', mealInterval: '21:00 - 22:20', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1 },
+      '248': { service: '248', rotation: '2, 7', entry: '17:40', exit: '02:35', breakTime: '1:00', mealInterval: '21:45 - 22:45', workHours: 7.916666666666667, workHoursLabel: '7:55', exitDayOffset: 1 },
+      '249': { service: '249', rotation: '15, 17, 19', entry: '18:00', exit: '02:35', breakTime: '1:05', mealInterval: '20:30 - 21:35', workHours: 7.5, workHoursLabel: '7:30', exitDayOffset: 1 },
+      '250': { service: '250', rotation: '20', entry: '18:10', exit: '02:30', breakTime: '1:00', mealInterval: '23:00 - 00:00', workHours: 7.333333333333333, workHoursLabel: '7:20', exitDayOffset: 1 },
+      '251': { service: '251', rotation: '—', entry: '00:00', exit: '08:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '252': { service: '252', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '253': { service: '253', rotation: '—', entry: '15:00', exit: '00:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1, isReserve: true },
+      '255': { service: '255', rotation: '—', entry: '00:00', exit: '08:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '256': { service: '256', rotation: '—', entry: '08:00', exit: '16:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '257': { service: '257', rotation: '—', entry: '16:00', exit: '00:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1, isReserve: true },
+      '258': { service: '258', rotation: '—', entry: '04:30', exit: '13:30', breakTime: '1:00', mealInterval: '07:30 - 08:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '259': { service: '259', rotation: '—', entry: '14:00', exit: '23:00', breakTime: '1:00', mealInterval: '17:00 - 18:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '260': { service: '260', rotation: '—', entry: '06:00', exit: '15:00', breakTime: '1:00', mealInterval: '10:00 - 11:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '261': { service: '261', rotation: '—', entry: '09:00', exit: '18:00', breakTime: '1:00', mealInterval: '13:00 - 14:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '262': { service: '262', rotation: '—', entry: '12:00', exit: '21:00', breakTime: '1:00', mealInterval: '15:30 - 16:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '263': { service: '263', rotation: '—', entry: '15:00', exit: '00:00', breakTime: '1:00', mealInterval: '18:00 - 19:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1, isReserve: true },
+      '264': { service: '264', rotation: '—', entry: '16:30', exit: '01:30', breakTime: '1:00', mealInterval: '21:30 - 22:30', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 1, isReserve: true },
+      '265': { service: '265', rotation: '—', entry: '08:00', exit: '17:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, isReserve: true },
+      '266': { service: '266', rotation: '—', entry: '09:00', exit: '18:00', breakTime: '1:00', mealInterval: '13:00 - 14:00', workHours: 9.0, workHoursLabel: '9:00', exitDayOffset: 0, isReserve: true },
+      '500': { service: '500', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '501': { service: '501', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '502': { service: '502', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '503': { service: '503', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '504': { service: '504', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '506': { service: '506', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '507': { service: '507', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '508': { service: '508', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '509': { service: '509', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '510': { service: '510', rotation: '—', entry: '15:00', exit: '23:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '511': { service: '511', rotation: '—', entry: '09:00', exit: '18:00', breakTime: '1:00', mealInterval: '13:00 - 14:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '512': { service: '512', rotation: '—', entry: '08:00', exit: '17:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '513': { service: '513', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '514': { service: '514', rotation: '—', entry: '06:00', exit: '15:00', breakTime: '1:00', mealInterval: '10:00 - 11:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '515': { service: '515', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '516': { service: '516', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '517': { service: '517', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '14:00 - 15:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '518': { service: '518', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '14:00 - 15:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '519': { service: '519', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '14:00 - 15:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '520': { service: '520', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '521': { service: '521', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '522': { service: '522', rotation: '—', entry: '08:00', exit: '18:00', breakTime: '2:00', mealInterval: '13:00 - 15:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '524': { service: '524', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '526': { service: '526', rotation: '—', entry: '15:00', exit: '23:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '529': { service: '529', rotation: '—', entry: '15:00', exit: '23:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '530': { service: '530', rotation: '—', entry: '09:00', exit: '18:00', breakTime: '1:00', mealInterval: '13:00 - 14:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '531': { service: '531', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '532': { service: '532', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '533': { service: '533', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '534': { service: '534', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '536': { service: '536', rotation: '—', entry: '12:00', exit: '20:00', breakTime: '2:00', mealInterval: '14:00 - 16:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '538': { service: '538', rotation: '—', entry: '12:00', exit: '20:00', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '539': { service: '539', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '560': { service: '560', rotation: '—', entry: '09:00', exit: '18:00', breakTime: '1:00', mealInterval: '13:00 - 14:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '561': { service: '561', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '562': { service: '562', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '563': { service: '563', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '564': { service: '564', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '566': { service: '566', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '567': { service: '567', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '568': { service: '568', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '569': { service: '569', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '570': { service: '570', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '573': { service: '573', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '11:00 - 12:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '575': { service: '575', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '581': { service: '581', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '2:00', mealInterval: '11:00 - 13:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '582': { service: '582', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '2:00', mealInterval: '11:00 - 13:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '583': { service: '583', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '2:00', mealInterval: '11:00 - 13:00', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '584': { service: '584', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '585': { service: '585', rotation: '—', entry: '15:00', exit: '23:00', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '590': { service: '590', rotation: '—', entry: '07:00', exit: '15:00', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '591': { service: '591', rotation: '—', entry: '11:00', exit: '20:00', breakTime: '1:00', mealInterval: '15:00 - 16:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '592': { service: '592', rotation: '—', entry: '12:00', exit: '20:00', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      '593': { service: '593', rotation: '—', entry: '07:00', exit: '16:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0 },
+      '594': { service: '594', rotation: '—', entry: '14:00', exit: '23:00', breakTime: '1:00', mealInterval: '18:00 - 19:00', workHours: 1.0, workHoursLabel: '1:00', exitDayOffset: 0 },
+      '595': { service: '595', rotation: '—', entry: '13:00', exit: '22:00', breakTime: '1:00', mealInterval: '17:00 - 18:00', workHours: 1.0, workHoursLabel: '1:00', exitDayOffset: 0 },
+      '596': { service: '596', rotation: '—', entry: '08:00', exit: '17:00', breakTime: '1:00', mealInterval: '12:00 - 13:00', workHours: 9.0, workHoursLabel: '9:00', exitDayOffset: 0 },
+      'EM': { service: 'EM', rotation: '—', entry: '08:00', exit: '17:00', breakTime: '0:00', mealInterval: '-', workHours: 9.0, workHoursLabel: '9:00', exitDayOffset: 0 },
+      'EX': { service: 'EX', rotation: '—', entry: '08:00', exit: '17:00', breakTime: '0:00', mealInterval: '-', workHours: 9.0, workHoursLabel: '9:00', exitDayOffset: 0 },
+      'FP': { service: 'FP', rotation: '—', entry: '07:30', exit: '13:30', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      'FT': { service: 'FT', rotation: '—', entry: '13:30', exit: '19:30', breakTime: '0:00', mealInterval: '-', workHours: 6.0, workHoursLabel: '6:00', exitDayOffset: 0 },
+      'IN': { service: 'IN', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0 },
+      'XX': { service: 'XX', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0 },
+      'DO': { service: 'DO', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Descanso Obrigatório' },
+      'DC': { service: 'DC', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Descanso Complementar' },
+      'FE': { service: 'FE', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 8.0, workHoursLabel: '8:00', exitDayOffset: 0, label: 'Férias' },
+      'GRV': { service: 'GRV', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Greve' },
+      'FJ': { service: 'FJ', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Falta Justificada' },
+      'FI': { service: 'FI', rotation: '—', entry: '—', exit: '—', breakTime: '0:00', mealInterval: '-', workHours: 0.0, workHoursLabel: '0:00', exitDayOffset: 0, label: 'Falta Injustificada' },
+    };
+
+    const SHIFT_CATALOG = {
+      M: { code: 'M', name: 'Manhã', normalHours: 8, meal: true },
+      T: { code: 'T', name: 'Tarde', normalHours: 8, meal: true },
+      N: { code: 'N', name: 'Noite', normalHours: 8, meal: true },
+      F: { code: 'F', name: 'Folga', normalHours: 0, meal: false },
+      FE: { code: 'FE', name: 'Férias', normalHours: 8, meal: false },
+      CUSTOM: { code: 'CUSTOM', name: 'Personalizado', normalHours: 8, meal: true },
+    };
+
+    const DEFAULT_SETTINGS = {
+      baseSalary: 1140.00,
+      hourlyRate: 4.75,
+      autoHourlyRate: true,
+      overtimeMultiplier: 1.5,
+      mealDaily: 10.00,
+      mealMode: 'card',
+      irsRate: 0.0,
+      ssRate: 11.0,
+      garnishmentMode: 'none',
+      otherDeductionsMonthly: 0.0,
+      transportDaily: 1.94,
+      dispDaily: 3.14,
+      dispPlusDaily: 1.73,
+      nightHourlyRate: 1.64,
+      condDaily: 10.00,
+      holidayDayRate: 9.26,
+      holidayNightRate: 11.57,
+      insuranceMonthly: 116.24,
+      unionRate: 2.0,
+      judicialMonthly: 206.57,
+    };
+
+    const WEEKDAY_NAMES_PT = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+
+    const fmtEur = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+    const fmtHours = new Intl.NumberFormat('pt-PT', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const fmtMonthYear = new Intl.DateTimeFormat('pt-PT', { month: 'long', year: 'numeric' });
+    const fmtShortMonth = new Intl.DateTimeFormat('pt-PT', { month: 'short' });
+    const fmtFullDate = new Intl.DateTimeFormat('pt-PT', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+    const nowInit = new Date();
+    const appState = {
+      year: nowInit.getFullYear(),
+      month: nowInit.getMonth(),
+      entries: {},
+      settings: { ...DEFAULT_SETTINGS },
+      monthlySettings: {},
+      weekPattern: ['M', 'M', 'N', 'T', 'M', 'F', 'F'],
+      activeDateKey: null,
+      pendingConfirm: null,
+      activeTab: 'escala',
+    };
+
+    function toDateKey(year, month, day) {
+      return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+
+    function toMonthKey(year, month) {
+      return `${year}-${String(month + 1).padStart(2, '0')}`;
+    }
+
+    function getMonthSettings(year = appState.year, month = appState.month) {
+      const key = toMonthKey(year, month);
+      const override = appState.monthlySettings?.[key];
+      const merged = { ...DEFAULT_SETTINGS, ...(appState.settings || {}), ...(override || {}) };
+      if (merged.autoHourlyRate) {
+        merged.hourlyRate = Number(((Number(merged.baseSalary) || 0) / 240).toFixed(2));
+      }
+      return merged;
+    }
+
+    function setMonthSettings(patch, year = appState.year, month = appState.month) {
+      const key = toMonthKey(year, month);
+      const current = getMonthSettings(year, month);
+      const next = { ...current, ...(patch || {}) };
+      if (next.autoHourlyRate) {
+        next.hourlyRate = Number(((Number(next.baseSalary) || 0) / 240).toFixed(2));
+      }
+      appState.monthlySettings[key] = next;
+      appState.settings = { ...next };
+      try {
+        localStorage.setItem(STORAGE_KEYS.MONTHLY_SETTINGS, JSON.stringify(appState.monthlySettings));
+      } catch (e) {
+        notify('Erro ao guardar os parâmetros do mês.', 'error');
+      }
+      return next;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function notify(message, variant = 'info') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const styles = {
+        success: 'bg-leaf-700 text-white border-leaf-600',
+        warn: 'bg-amberwarm-600 text-white border-amberwarm-700',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-slate-900 text-white border-slate-700',
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-float text-xs sm:text-sm font-medium ${styles[variant] || styles.info}`;
+      el.textContent = message;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function askConfirm(title, message, onYes) {
+      appState.pendingConfirm = onYes;
+      document.getElementById('confirmDialogTitle').textContent = title;
+      document.getElementById('confirmDialogText').textContent = message;
+      const d = document.getElementById('confirmDialog');
+      d.classList.remove('hidden'); d.classList.add('flex');
+    }
+
+    function hideConfirm() {
+      appState.pendingConfirm = null;
+      const d = document.getElementById('confirmDialog');
+      d.classList.add('hidden'); d.classList.remove('flex');
+    }
+
+    function parseTimeToMinutes(hhmm) {
+      const [h, m] = String(hhmm || '0:00').split(':').map(Number);
+      return (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+    }
+
+    function computeNightHoursForService(svc) {
+      if (!svc || svc.entry === '—' || svc.exit === '—') return 0;
+      const start = parseTimeToMinutes(svc.entry);
+      let end = parseTimeToMinutes(svc.exit);
+      if (svc.exitDayOffset > 0 || end <= start) end += 1440;
+      const overlap = (a1, a2, b1, b2) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1));
+      const nightWindows = [[0, 420], [1320, 1860]]; // 22:00–07:00
+      let mins = 0;
+      for (const [wStart, wEnd] of nightWindows) {
+        mins += overlap(start, end, wStart, wEnd);
+      }
+      // Descontar o intervalo de refeição que caia dentro do período noturno
+      const mealStr = String(svc.mealInterval || '').trim();
+      if (mealStr && mealStr !== '-' && mealStr.includes('-')) {
+        const [mS, mE] = mealStr.split('-').map((p) => p.trim());
+        if (mS && mE && mS !== mE) {
+          let mealStart = parseTimeToMinutes(mS);
+          let mealEnd = parseTimeToMinutes(mE);
+          if (mealEnd <= mealStart) mealEnd += 1440;
+          if (mealStart < start) { mealStart += 1440; mealEnd += 1440; }
+          for (const [wStart, wEnd] of nightWindows) {
+            mins -= overlap(mealStart, mealEnd, wStart, wEnd);
+          }
+        }
+      }
+      return Math.max(0, mins) / 60;
+    }
+
+    function formatHoursToHHMM(hours) {
+      const totalMins = Math.round(Math.max(0, hours) * 60);
+      return `${Math.floor(totalMins / 60)}:${String(totalMins % 60).padStart(2, '0')}`;
+    }
+
+    function parseHHMMOrDecimalToHours(value) {
+      const raw = String(value || '').trim().replace(',', '.');
+      if (!raw) return 0;
+      if (raw.includes(':')) {
+        const [h, m] = raw.split(':');
+        return Math.max(0, Number(h) || 0) + Math.max(0, Math.min(59, Number(m) || 0)) / 60;
+      }
+      return Math.max(0, Number(raw) || 0);
+    }
+
+    function loadStorage() {
+      try {
+        const sRaw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (sRaw) appState.settings = { ...DEFAULT_SETTINGS, ...JSON.parse(sRaw) };
+      } catch (_) {}
+      try {
+        const mRaw = localStorage.getItem(STORAGE_KEYS.MONTHLY_SETTINGS);
+        if (mRaw) appState.monthlySettings = JSON.parse(mRaw) || {};
+      } catch (_) {}
+      if (!window.__DEFAULT_SERVICES__) {
+        window.__DEFAULT_SERVICES__ = JSON.parse(JSON.stringify(SERVICE_DATABASE));
+      }
+      try {
+        const svcRaw = localStorage.getItem(STORAGE_KEYS.SERVICES);
+        if (svcRaw) {
+          const parsed = JSON.parse(svcRaw);
+          if (parsed && typeof parsed === 'object') {
+            Object.keys(SERVICE_DATABASE).forEach((k) => delete SERVICE_DATABASE[k]);
+            Object.assign(SERVICE_DATABASE, parsed);
+          }
+        }
+      } catch (_) {}
+      try {
+        const eRaw = localStorage.getItem(STORAGE_KEYS.ENTRIES);
+        if (eRaw) appState.entries = JSON.parse(eRaw) || {};
+      } catch (_) {}
+      appState.settings = getMonthSettings(appState.year, appState.month);
+    }
+
+    function saveEntries() {
+      try { localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(appState.entries)); } catch (_) {}
+    }
+
+    function saveServicesDb() {
+      try { localStorage.setItem(STORAGE_KEYS.SERVICES, JSON.stringify(SERVICE_DATABASE)); } catch (_) {}
+    }
+
+    function getServiceRecord(code) {
+      const clean = String(code || '').trim().toUpperCase();
+      return SERVICE_DATABASE[clean] || null;
+    }
+
+    function inferShiftTypeFromService(svc) {
+      if (!svc) return 'M';
+      if (svc.service === 'DO' || svc.service === 'DC') return 'F';
+      if (svc.service === 'FE') return 'FE';
+      const h = Number(String(svc.entry || '0:00').split(':')[0]) || 0;
+      if (svc.exitDayOffset > 0 || h >= 18) return 'N';
+      if (h >= 12) return 'T';
+      return 'M';
+    }
+
+    function getDisplayShiftCode(entry) {
+      if (!entry) return '';
+      if (entry.serviceNumber) return String(entry.serviceNumber).trim().toUpperCase();
+      if (entry.code === 'CUSTOM') return String(entry.customCode || 'P').toUpperCase();
+      return entry.code || 'M';
+    }
+
+    function getShiftBadgeStyle(code, hasService = false) {
+      if (code === 'DO') return 'bg-rose-50 text-rose-700 border-rose-200';
+      if (code === 'DC') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      if (code === 'FE') return 'bg-slate-800 text-white border-slate-700';
+      if (code === 'GRV' || code === 'FJ' || code === 'FI') return 'bg-amberwarm-100 text-amberwarm-700 border-amberwarm-600/40';
+      if (hasService) return 'bg-elevated text-petrol-800 border-petrol-700/40';
+      return 'bg-petrol-50 text-petrol-800 border-petrol-700/30';
+    }
+
+    function computeMonthMetrics(year, month) {
+      const prevDate = new Date(year, month - 1, 1);
+      const serviceYear = prevDate.getFullYear();
+      const serviceMonth = prevDate.getMonth();
+      const daysInMonth = new Date(serviceYear, serviceMonth + 1, 0).getDate();
+      const cfg = getMonthSettings(year, month);
+
+      const effectiveHourly = cfg.autoHourlyRate ? (Number(cfg.baseSalary) || 0) / 240 : (Number(cfg.hourlyRate) || 0);
+      const otMult = Number(cfg.overtimeMultiplier) || 1.5;
+      const mealDaily = Number(cfg.mealDaily) || 0;
+
+      let totalNormalHours = 0, totalOvertimeHours = 0, totalNightHours = 0;
+      let workedDaysCount = 0, mealDaysCount = 0;
+      let transportTotal = 0, dispTotal = 0, nightPayTotal = 0, condPayTotal = 0, holidayPayTotal = 0;
+      let strikeDaysCount = 0, unpaidAbsenceDaysCount = 0, anyRecordInMonth = false;
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const entry = appState.entries[toDateKey(serviceYear, serviceMonth, d)];
+        if (!entry) continue;
+        anyRecordInMonth = true;
+        const codeUpper = String(entry.serviceNumber || entry.customCode || entry.code || '').trim().toUpperCase();
+        if (codeUpper === 'GRV') { strikeDaysCount += 1; continue; }
+        if (codeUpper === 'FJ' || codeUpper === 'FI') { unpaidAbsenceDaysCount += 1; continue; }
+
+        const svc = entry.serviceNumber ? getServiceRecord(entry.serviceNumber) : null;
+        const normH = Math.max(0, Number(entry.normalHours) || 0);
+        const otH = Math.max(0, Number(entry.overtimeHours) || 0);
+        const typeKey = svc ? inferShiftTypeFromService(svc) : (SHIFT_CATALOG[entry.code] ? entry.code : 'CUSTOM');
+
+        if (typeKey !== 'F' && typeKey !== 'FE' && (normH > 0 || otH > 0)) {
+          workedDaysCount += 1;
+          mealDaysCount += 1;
+          transportTotal += entry.serviceNumber === '263' ? 0 : cfg.transportDaily;
+          dispTotal += cfg.dispDaily + cfg.dispPlusDaily;
+          condPayTotal += cfg.condDaily;
+          const rowNightH = svc ? computeNightHoursForService(svc) : (typeKey === 'N' ? 4 : 0);
+          totalNightHours += rowNightH;
+          nightPayTotal += rowNightH * cfg.nightHourlyRate;
+          if (entry.isHoliday) {
+            holidayPayTotal += Math.max(0, normH - rowNightH) * cfg.holidayDayRate + rowNightH * cfg.holidayNightRate;
+          }
+        }
+        totalNormalHours += normH;
+        totalOvertimeHours += otH;
+      }
+
+      const unpaidDaysCount = strikeDaysCount + unpaidAbsenceDaysCount;
+      const hasAny = anyRecordInMonth || unpaidDaysCount > 0;
+      const monthlyBase = Number(cfg.baseSalary) || 0;
+      const baseSalaryPay = hasAny ? monthlyBase : 0;
+      const unpaidDeduction = unpaidDaysCount * (monthlyBase / 30);
+      const otherDeductionsMonthly = hasAny ? (Math.max(0, Number(cfg.otherDeductionsMonthly) || 0) + unpaidDeduction) : 0;
+      const overtimePay = totalOvertimeHours * effectiveHourly * otMult;
+      const mealAllowanceTotal = mealDaysCount * mealDaily;
+
+      const grossSalary = Math.max(0, baseSalaryPay - otherDeductionsMonthly + overtimePay + mealAllowanceTotal + transportTotal + dispTotal + nightPayTotal + condPayTotal + holidayPayTotal);
+      // Base de incidência: Total Bruto menos subsídio de alimentação (quando em cartão)
+      const mealExcludedFromTaxBase = cfg.mealMode === 'card' ? mealAllowanceTotal : 0;
+      const ssAndIrsBase = Math.max(0, grossSalary - mealExcludedFromTaxBase);
+      const taxableSalary = ssAndIrsBase;
+      const ssRate = Math.max(0, Number(cfg.ssRate) || 0) / 100;
+      const ssDeduction = ssAndIrsBase * ssRate;
+      const irsRate = Math.max(0, Number(cfg.irsRate) || 0) / 100;
+      const irsDeduction = ssAndIrsBase * irsRate;
+      const unionDeduction = hasAny ? Math.max(0, baseSalaryPay - otherDeductionsMonthly) * ((Number(cfg.unionRate) || 2) / 100) : 0;
+      const attachableNet = Math.max(0, taxableSalary - irsDeduction - ssDeduction);
+      const garnishmentMode = ['1/6', '1/3'].includes(cfg.garnishmentMode) ? cfg.garnishmentMode : 'none';
+      let judicialDeduction = 0;
+      if (hasAny) {
+        if (garnishmentMode === '1/6') judicialDeduction = attachableNet / 6;
+        if (garnishmentMode === '1/3') judicialDeduction = attachableNet / 3;
+      }
+      const insuranceMonthly = anyRecordInMonth ? cfg.insuranceMonthly : 0;
+      const fixedDeductions = hasAny ? (insuranceMonthly + unionDeduction + judicialDeduction) : 0;
+      const totalDeductions = irsDeduction + ssDeduction + fixedDeductions;
+      const netBank = Math.max(0, grossSalary - mealAllowanceTotal - totalDeductions);
+      const netCard = cfg.mealMode === 'card' ? mealAllowanceTotal : 0;
+      const netSalary = netBank + netCard;
+
+      return {
+        effectiveHourly, totalNormalHours, totalOvertimeHours, totalNightHours,
+        totalWorkedHours: totalNormalHours + totalOvertimeHours,
+        workedDaysCount, mealDaysCount, baseSalaryPay, overtimePay, mealAllowanceTotal,
+        transportTotal, dispTotal, nightPayTotal, condPayTotal, holidayPayTotal,
+        grossSalary, taxableSalary, irsDeduction, ssDeduction,
+        insuranceMonthly, unionMonthly: unionDeduction, judicialMonthly: judicialDeduction,
+        otherDeductionsMonthly, unpaidDaysCount, garnishmentMode,
+        serviceYear, serviceMonth, totalDeductions, netBank, netCard, netSalary,
+      };
+    }
+
+    function computeCurrentMonthScheduleMetrics(year, month) {
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      let normalHours = 0, overtimeHours = 0, workedDaysCount = 0;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const entry = appState.entries[toDateKey(year, month, d)];
+        if (!entry) continue;
+        const code = String(entry.serviceNumber || entry.code || '').trim().toUpperCase();
+        if (['GRV', 'DO', 'DC', 'FE', 'FJ', 'FI', 'F'].includes(code)) continue;
+        const normH = Math.max(0, Number(entry.normalHours) || 0);
+        const otH = Math.max(0, Number(entry.overtimeHours) || 0);
+        normalHours += normH; overtimeHours += otH;
+        if (normH > 0 || otH > 0) workedDaysCount += 1;
+      }
+      return { normalHours, overtimeHours, totalWorkedHours: normalHours + overtimeHours, workedDaysCount };
+    }
+
+    function renderAll() {
+      const cfg = getMonthSettings(appState.year, appState.month);
+      appState.settings = { ...cfg };
+      const m = computeMonthMetrics(appState.year, appState.month);
+      const cur = computeCurrentMonthScheduleMetrics(appState.year, appState.month);
+      const monthTitle = fmtMonthYear.format(new Date(appState.year, appState.month, 1));
+      const titleCap = monthTitle.charAt(0).toUpperCase() + monthTitle.slice(1);
+
+      document.getElementById('currentMonthLabel').textContent = titleCap;
+      document.getElementById('calendarHeading').textContent = `Escala — ${titleCap}`;
+      document.getElementById('summaryMonthSettingsBadge').textContent = `Parâmetros de ${titleCap}`;
+      document.getElementById('headerSubtitle').textContent =
+        `Planeamento de turnos, horas extra e estimativa salarial mensal em euros · Valor/hora: ${fmtEur.format(m.effectiveHourly)}/h`;
+      document.getElementById('printSubtitle').textContent = `${titleCap} · Emitido em ${new Date().toLocaleDateString('pt-PT')}`;
+
+      document.getElementById('kpiHoursWorked').textContent = `${formatHoursToHHMM(cur.totalWorkedHours)}h`;
+      document.getElementById('kpiHoursDetail').textContent = `${cur.workedDaysCount} dias de trabalho · ${formatHoursToHHMM(cur.normalHours)}h normais`;
+      document.getElementById('kpiOvertimeHours').textContent = `${formatHoursToHHMM(cur.overtimeHours)}h`;
+      document.getElementById('kpiOvertimeDetail').textContent = `Adicional extra (mês salário): +${fmtEur.format(m.overtimePay)}`;
+      document.getElementById('kpiGrossSalary').textContent = fmtEur.format(m.grossSalary);
+      document.getElementById('kpiGrossDetail').textContent = `Base ${fmtEur.format(m.baseSalaryPay)} + Extra ${fmtEur.format(m.overtimePay)}`;
+      document.getElementById('kpiNetSalary').textContent = fmtEur.format(m.netSalary);
+      document.getElementById('kpiNetDetail').textContent = `Descontos: -${fmtEur.format(m.totalDeductions)} · Refeição: ${fmtEur.format(m.mealAllowanceTotal)}`;
+
+      document.getElementById('sumBase').textContent = fmtEur.format(m.baseSalaryPay);
+      document.getElementById('sumOtherDeductions').textContent = `-${fmtEur.format(m.otherDeductionsMonthly)}`;
+      document.getElementById('sumUnpaidDaysLabel').textContent = m.unpaidDaysCount > 0 ? ` · ${m.unpaidDaysCount}d` : '';
+      document.getElementById('sumMealDays').textContent = String(m.mealDaysCount);
+      document.getElementById('sumMealModeLabel').textContent = cfg.mealMode === 'cash' ? 'Dinheiro' : 'Cartão';
+      document.getElementById('sumMeal').textContent = `+${fmtEur.format(m.mealAllowanceTotal)}`;
+      document.getElementById('sumTransport').textContent = `+${fmtEur.format(m.transportTotal)}`;
+      document.getElementById('sumDisp').textContent = `+${fmtEur.format(m.dispTotal)}`;
+      document.getElementById('sumNightHours').textContent = formatHoursToHHMM(m.totalNightHours);
+      document.getElementById('sumNightPay').textContent = `+${fmtEur.format(m.nightPayTotal)}`;
+      document.getElementById('sumCondPay').textContent = `+${fmtEur.format(m.condPayTotal)}`;
+      document.getElementById('sumHolidayPay').textContent = `+${fmtEur.format(m.holidayPayTotal)}`;
+      document.getElementById('sumOtHours').textContent = `${fmtHours.format(m.totalOvertimeHours)}h`;
+      document.getElementById('sumOvertime').textContent = `+${fmtEur.format(m.overtimePay)}`;
+      document.getElementById('sumGross').textContent = fmtEur.format(m.grossSalary);
+      document.getElementById('sumTaxable').textContent = fmtEur.format(m.taxableSalary);
+      document.getElementById('sumIrsLabel').textContent = (Number(cfg.irsRate) || 0).toFixed(1).replace('.', ',');
+      document.getElementById('sumIrs').textContent = `-${fmtEur.format(m.irsDeduction)}`;
+      document.getElementById('sumSsLabel').textContent = (Number(cfg.ssRate) || 0).toFixed(1).replace('.', ',');
+      document.getElementById('sumSs').textContent = `-${fmtEur.format(m.ssDeduction)}`;
+      document.getElementById('sumInsurance').textContent = `-${fmtEur.format(m.insuranceMonthly)}`;
+      document.getElementById('sumUnion').textContent = `-${fmtEur.format(m.unionMonthly)}`;
+      document.getElementById('sumJudicial').textContent = `-${fmtEur.format(m.judicialMonthly)}`;
+
+      const netCard = m.netCard;
+      document.getElementById('sumNetBank').textContent = fmtEur.format(m.netBank);
+      document.getElementById('sumNetCard').textContent = fmtEur.format(netCard);
+      document.getElementById('sumNet').textContent = fmtEur.format(m.netSalary);
+
+      renderCalendar();
+      renderSixMonthsSvg();
+      if (appState.activeTab === 'salario') renderSalaryTab(m);
+      if (appState.activeTab === 'controlo') renderControlTab();
+      if (appState.activeTab === 'definicoes') renderSettingsServicesTable();
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('calendarGrid');
+      grid.innerHTML = '';
+      const firstDate = new Date(appState.year, appState.month, 1);
+      const leading = (firstDate.getDay() + 6) % 7;
+      const daysInMonth = new Date(appState.year, appState.month + 1, 0).getDate();
+      const prevDays = new Date(appState.year, appState.month, 0).getDate();
+      const total = leading + daysInMonth <= 35 ? 35 : 42;
+      const trailing = total - (leading + daysInMonth);
+      const now = new Date();
+      const todayKey = toDateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+      for (let i = leading - 1; i >= 0; i--) {
+        const dt = new Date(appState.year, appState.month - 1, prevDays - i);
+        grid.appendChild(createDayCell(dt, toDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate()), true, false));
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const key = toDateKey(appState.year, appState.month, d);
+        grid.appendChild(createDayCell(new Date(appState.year, appState.month, d), key, false, key === todayKey));
+      }
+      for (let n = 1; n <= trailing; n++) {
+        const dt = new Date(appState.year, appState.month + 1, n);
+        grid.appendChild(createDayCell(dt, toDateKey(dt.getFullYear(), dt.getMonth(), dt.getDate()), true, false));
+      }
+    }
+
+    function createDayCell(dateObj, dateKey, isAdj, isToday) {
+      const entry = appState.entries[dateKey] || null;
+      const hasService = Boolean(entry && entry.serviceNumber);
+      const svc = hasService ? getServiceRecord(entry.serviceNumber) : null;
+      const code = entry ? getDisplayShiftCode(entry) : '';
+      const normH = entry ? (Number(entry.normalHours) || 0) : 0;
+      const otH = entry ? (Number(entry.overtimeHours) || 0) : 0;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `group flex flex-col justify-between min-h-[84px] sm:min-h-[100px] p-2 rounded-xl border text-left transition ${
+        isAdj ? 'bg-page/70 border-line/60 text-slate-400 opacity-60'
+        : isToday ? 'bg-petrol-50/40 border-petrol-700 ring-1 ring-petrol-700/25'
+        : 'bg-surface border-line hover:border-petrol-700/50 hover:bg-page'
+      }`;
+      btn.innerHTML = `
+        <div class="flex items-center justify-between w-full">
+          <span class="text-xs sm:text-sm font-bold ${isToday ? 'inline-flex items-center justify-center w-6 h-6 rounded-full bg-petrol-700 text-white' : ''}">${dateObj.getDate()}</span>
+          <div class="flex items-center gap-1">
+            ${svc?.isReserve && (Number(entry?.reserveDrivingHours) || 0) > 0 ? `<span class="text-[9px] font-bold px-1 py-0.5 rounded bg-royal-100 text-royal-700" title="Horas de condução em reserva">R ${formatHoursToHHMM(entry.reserveDrivingHours)}h</span>` : ''}
+            ${entry?.isHoliday ? '<span class="text-[10px] font-bold text-amberwarm-700">FER</span>' : ''}
+          </div>
+        </div>
+        <div class="my-1">${code ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-bold ${getShiftBadgeStyle(code, hasService)}">${escapeHtml(code)}</span>` : '<span class="text-[10px] text-slate-400">+ Serviço</span>'}</div>
+        <div class="text-[10px] text-slate-500 truncate">${svc ? `${svc.entry}–${svc.exit}` : (normH || otH ? `${fmtHours.format(normH + otH)}h` : (entry?.notes || ''))}</div>
+      `;
+      btn.addEventListener('click', () => openEditDayModal(dateKey));
+      return btn;
+    }
+
+    function renderSalaryPrevCalendar(year, month) {
+      const grid = document.getElementById('salaryPrevCalendarGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const firstDate = new Date(year, month, 1);
+      const leading = (firstDate.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const prevMonthDays = new Date(year, month, 0).getDate();
+      const total = leading + daysInMonth <= 35 ? 35 : 42;
+      const trailing = total - (leading + daysInMonth);
+
+      for (let i = leading - 1; i >= 0; i--) {
+        const prevDay = prevMonthDays - i;
+        const empty = document.createElement('div');
+        empty.className = 'flex flex-col justify-between min-h-[72px] p-2 rounded-xl bg-page/50 border border-line/50 text-slate-400 opacity-60 select-none';
+        empty.innerHTML = `<div class="text-xs font-bold">${prevDay}</div><div class="text-[10px]">—</div>`;
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const entry = appState.entries[toDateKey(year, month, d)] || null;
+        const hasService = Boolean(entry && entry.serviceNumber);
+        const svc = hasService ? getServiceRecord(entry.serviceNumber) : null;
+        const code = entry ? getDisplayShiftCode(entry) : '';
+        const normH = entry ? (Number(entry.normalHours) || 0) : 0;
+        const otH = entry ? (Number(entry.overtimeHours) || 0) : 0;
+
+        const card = document.createElement('div');
+        card.className = 'flex flex-col justify-between min-h-[72px] sm:min-h-[84px] p-2 rounded-xl border border-line bg-page/70 select-none';
+        card.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">${d}</span>
+            ${entry?.isHoliday ? '<span class="text-[9px] font-bold text-amberwarm-700">FER</span>' : ''}
+          </div>
+          <div class="my-1">${code ? `<span class="inline-flex items-center px-1.5 py-0.5 rounded-md border text-[10px] font-bold ${getShiftBadgeStyle(code, hasService)}">${escapeHtml(code)}</span>` : '<span class="text-[10px] text-slate-400">—</span>'}</div>
+          <div class="text-[10px] text-slate-500 truncate">${svc ? `${escapeHtml(svc.entry)}–${escapeHtml(svc.exit)}` : (normH || otH ? `${fmtHours.format(normH + otH)}h` : '')}</div>
+        `;
+        grid.appendChild(card);
+      }
+
+      for (let n = 1; n <= trailing; n++) {
+        const empty = document.createElement('div');
+        empty.className = 'flex flex-col justify-between min-h-[72px] p-2 rounded-xl bg-page/50 border border-line/50 text-slate-400 opacity-60 select-none';
+        empty.innerHTML = `<div class="text-xs font-bold">${n}</div><div class="text-[10px]">—</div>`;
+        grid.appendChild(empty);
+      }
+    }
+
+    function renderSalaryTab(m) {
+      const metrics = m || computeMonthMetrics(appState.year, appState.month);
+      const cfg = getMonthSettings(appState.year, appState.month);
+      const prevDate = new Date(metrics.serviceYear, metrics.serviceMonth, 1);
+      const prevTitle = fmtMonthYear.format(prevDate);
+      const curTitle = fmtMonthYear.format(new Date(appState.year, appState.month, 1));
+
+      document.getElementById('garnishmentModeSelect').value = cfg.garnishmentMode || 'none';
+      document.getElementById('salaryMonthBadge').textContent = curTitle.charAt(0).toUpperCase() + curTitle.slice(1);
+      document.getElementById('salaryTabSubtitle').textContent = `Parâmetros de ${curTitle} · Escala de referência: ${prevTitle}`;
+      document.getElementById('salaryPrevCalendarHeading').textContent = `Escala de Referência — ${prevTitle}`;
+
+      document.getElementById('salBase').textContent = fmtEur.format(metrics.baseSalaryPay);
+      document.getElementById('salOtherDeductions').textContent = `-${fmtEur.format(metrics.otherDeductionsMonthly)}`;
+      document.getElementById('salUnpaidDaysLabel').textContent = metrics.unpaidDaysCount > 0 ? ` · ${metrics.unpaidDaysCount}d` : '';
+      document.getElementById('salMealDays').textContent = String(metrics.mealDaysCount);
+      document.getElementById('salMeal').textContent = `+${fmtEur.format(metrics.mealAllowanceTotal)}`;
+      document.getElementById('salTransport').textContent = `+${fmtEur.format(metrics.transportTotal)}`;
+      document.getElementById('salDisp').textContent = `+${fmtEur.format(metrics.dispTotal)}`;
+      document.getElementById('salNightHours').textContent = formatHoursToHHMM(metrics.totalNightHours);
+      document.getElementById('salNightPay').textContent = `+${fmtEur.format(metrics.nightPayTotal)}`;
+      document.getElementById('salCondPay').textContent = `+${fmtEur.format(metrics.condPayTotal)}`;
+      document.getElementById('salHolidayPay').textContent = `+${fmtEur.format(metrics.holidayPayTotal)}`;
+      document.getElementById('salOtHours').textContent = `${fmtHours.format(metrics.totalOvertimeHours)}h`;
+      document.getElementById('salOvertime').textContent = `+${fmtEur.format(metrics.overtimePay)}`;
+      document.getElementById('salGross').textContent = fmtEur.format(metrics.grossSalary);
+      document.getElementById('salIrs').textContent = `-${fmtEur.format(metrics.irsDeduction)}`;
+      document.getElementById('salSs').textContent = `-${fmtEur.format(metrics.ssDeduction)}`;
+      document.getElementById('salInsurance').textContent = `-${fmtEur.format(metrics.insuranceMonthly)}`;
+      document.getElementById('salUnion').textContent = `-${fmtEur.format(metrics.unionMonthly)}`;
+      document.getElementById('salJudicialLabel').textContent = metrics.garnishmentMode === 'none' ? 'Penhora' : `Penhora (${metrics.garnishmentMode})`;
+      document.getElementById('salJudicial').textContent = `-${fmtEur.format(metrics.judicialMonthly)}`;
+
+      const salNetCard = metrics.netCard;
+      document.getElementById('salNetBank').textContent = fmtEur.format(metrics.netBank);
+      document.getElementById('salNetCard').textContent = fmtEur.format(salNetCard);
+      document.getElementById('salNet').textContent = fmtEur.format(metrics.netSalary);
+
+      renderSalaryPrevCalendar(metrics.serviceYear, metrics.serviceMonth);
+    }
+
+    function renderSixMonthsSvg() {
+      const svg = document.getElementById('sixMonthsChart');
+      if (!svg) return;
+      const series = [];
+      for (let i = -5; i <= 0; i++) {
+        const dt = new Date(appState.year, appState.month + i, 1);
+        const metrics = computeMonthMetrics(dt.getFullYear(), dt.getMonth());
+        series.push({ label: fmtShortMonth.format(dt).replace(/\./g, '').toUpperCase(), net: metrics.netSalary, current: i === 0 });
+      }
+      const topScale = Math.max(500, Math.ceil(Math.max(400, ...series.map((s) => s.net)) / 250) * 250);
+      const W = 380, H = 185, padL = 44, padR = 12, padT = 16, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const els = [];
+      [0, 0.5, 1].forEach((f) => {
+        const y = padT + plotH - f * plotH;
+        els.push(`<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1" /><text x="${padL - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="9.5">${Math.round(topScale * f)}€</text>`);
+      });
+      const slotW = plotW / series.length, barW = Math.min(26, slotW * 0.48);
+      series.forEach((pt, idx) => {
+        const cx = padL + idx * slotW + slotW / 2;
+        const barH = Math.max(2, (pt.net / topScale) * plotH);
+        const by = padT + plotH - barH;
+        els.push(`<rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${barH.toFixed(1)}" rx="5" fill="${pt.current ? '#2563eb' : '#60a5fa'}" opacity="${pt.current ? '0.95' : '0.45'}" /><text x="${cx.toFixed(1)}" y="${H - 9}" text-anchor="middle" fill="#1c1917" font-size="10">${pt.label}</text>`);
+      });
+      svg.innerHTML = els.join('');
+    }
+
+    function renderControlTab() {
+      const mode = document.getElementById('controlFilterMode').value || 'month';
+      const monthInput = document.getElementById('controlMonthInput');
+      const startInput = document.getElementById('controlStartDate');
+      const endInput = document.getElementById('controlEndDate');
+      const sortSelect = document.getElementById('controlSortSelect');
+      const sortBy = sortSelect?.value || 'service_asc';
+      const curMonth = `${appState.year}-${String(appState.month + 1).padStart(2, '0')}`;
+      if (!monthInput.value) monthInput.value = curMonth;
+      document.getElementById('controlMonthWrap').classList.toggle('hidden', mode !== 'month');
+      document.getElementById('controlStartWrap').classList.toggle('hidden', mode !== 'range');
+      document.getElementById('controlEndWrap').classList.toggle('hidden', mode !== 'range');
+
+      const map = new Map();
+      let totalCount = 0, totalNorm = 0, totalOt = 0, totalReserves = 0, totalSixHours = 0, totalReserveDrivingHours = 0;
+      const startVal = startInput?.value || '';
+      const endVal = endInput?.value || '';
+      Object.entries(appState.entries).forEach(([k, entry]) => {
+        if (!entry) return;
+        if (mode === 'month' && !k.startsWith(monthInput.value)) return;
+        if (mode === 'range') {
+          if (startVal && k < startVal) return;
+          if (endVal && k > endVal) return;
+        }
+        const code = getDisplayShiftCode(entry);
+        const normH = Math.max(0, Number(entry.normalHours) || 0);
+        const otH = Math.max(0, Number(entry.overtimeHours) || 0);
+        if (code === 'FE' || (normH === 0 && otH === 0)) return;
+        const svc = entry.serviceNumber ? getServiceRecord(entry.serviceNumber) : null;
+        const isReserve = Boolean(svc && svc.isReserve);
+        if (!map.has(code)) map.set(code, { code, schedule: svc ? `${svc.entry}–${svc.exit}` : '—', isReserve, count: 0, normalHours: 0, overtimeHours: 0 });
+        const item = map.get(code);
+        item.count += 1; item.normalHours += normH; item.overtimeHours += otH;
+        if (isReserve) {
+          totalReserves += 1;
+          totalReserveDrivingHours += computeEntryReserveHours(entry);
+        }
+        if (Math.abs(normH - 6) < 0.01) totalSixHours += 1;
+        totalCount += 1; totalNorm += normH; totalOt += otH;
+      });
+      const compareServiceCodes = (a, b) => {
+        const na = Number(a.code);
+        const nb = Number(b.code);
+        const aNum = Number.isFinite(na) && String(a.code).trim() !== '';
+        const bNum = Number.isFinite(nb) && String(b.code).trim() !== '';
+        if (aNum && bNum) return na - nb;
+        if (aNum && !bNum) return -1;
+        if (!aNum && bNum) return 1;
+        return String(a.code).localeCompare(String(b.code), 'pt-PT');
+      };
+
+      const rows = Array.from(map.values()).sort((a, b) => {
+        switch (sortBy) {
+          case 'service_desc':
+            return compareServiceCodes(b, a);
+          case 'count_desc':
+            return (b.count - a.count) || compareServiceCodes(a, b);
+          case 'count_asc':
+            return (a.count - b.count) || compareServiceCodes(a, b);
+          case 'reserve_first':
+            return (Number(b.isReserve) - Number(a.isReserve)) || compareServiceCodes(a, b);
+          case 'service_asc':
+          default:
+            return compareServiceCodes(a, b);
+        }
+      });
+      const resCountEl = document.getElementById('ctrlReservesCount');
+      const resLabelEl = document.getElementById('ctrlReservesLabel');
+      if (resCountEl) resCountEl.textContent = String(totalReserves);
+      if (resLabelEl) resLabelEl.textContent = totalReserves === 1 ? 'reserva' : 'reservas';
+      const resDriveEl = document.getElementById('ctrlReserveDrivingHours');
+      if (resDriveEl) resDriveEl.textContent = `${formatHoursToHHMM(totalReserveDrivingHours)}h`;
+      const sixCountEl = document.getElementById('ctrlSixHourCount');
+      const sixLabelEl = document.getElementById('ctrlSixHourLabel');
+      if (sixCountEl) sixCountEl.textContent = String(totalSixHours);
+      if (sixLabelEl) sixLabelEl.textContent = totalSixHours === 1 ? 'serviço' : 'serviços';
+      document.getElementById('ctrlDistinctServices').textContent = String(rows.length);
+      document.getElementById('ctrlTotalCount').textContent = String(totalCount);
+      document.getElementById('ctrlTotalHours').textContent = `${formatHoursToHHMM(totalNorm + totalOt)}h`;
+      document.getElementById('ctrlHoursBreakdown').textContent = `${formatHoursToHHMM(totalNorm)}h normais + ${formatHoursToHHMM(totalOt)}h extra`;
+      document.getElementById('ctrlRowsBadge').textContent = `${rows.length} serviços`;
+      document.getElementById('controlTableBody').innerHTML = rows.length ? rows.map((r) => `
+        <tr>
+          <td class="py-3 px-4 font-bold text-petrol-800">${escapeHtml(r.code)}</td>
+          <td class="py-3 px-4 text-center">${r.isReserve ? '<span class="px-2 py-0.5 rounded-md bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-600/30 text-[11px] font-bold">Sim</span>' : '<span class="text-slate-400 text-[11px]">Não</span>'}</td>
+          <td class="py-3 px-4 text-right font-bold">${r.count}x</td>
+        </tr>
+      `).join('') : `<tr><td colspan="3" class="py-8 px-4 text-center text-slate-400">Sem registos.</td></tr>`;
+    }
+
+    function renderSettingsServicesTable() {
+      const q = String(document.getElementById('settingsSearchInput').value || '').trim().toLowerCase();
+      const codes = Object.keys(SERVICE_DATABASE).filter((c) => !q || c.toLowerCase().includes(q));
+      document.getElementById('settingsServicesCount').textContent = `${codes.length} serviços`;
+      document.getElementById('settingsServicesTableBody').innerHTML = codes.map((code) => {
+        const s = SERVICE_DATABASE[code];
+        return `<tr>
+          <td class="py-2.5 px-4 font-bold text-petrol-800">${escapeHtml(s.service)}</td>
+          <td class="py-2.5 px-4">${escapeHtml(s.entry)}</td>
+          <td class="py-2.5 px-4">${escapeHtml(s.exit)}</td>
+          <td class="py-2.5 px-4">${escapeHtml(s.mealInterval && s.mealInterval !== '-' ? s.mealInterval : s.breakTime)}</td>
+          <td class="py-2.5 px-4 font-semibold text-leaf-700">${escapeHtml(s.workHoursLabel)}h</td>
+          <td class="py-2.5 px-4 text-center">${s.exitDayOffset ? '+1 dia' : 'Mesmo dia'}</td>
+          <td class="py-2.5 px-4 text-center">${s.isReserve ? '<span class="px-2 py-0.5 rounded-md bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-600/30 text-[11px] font-bold">Sim</span>' : '<span class="text-slate-400 text-[11px]">Não</span>'}</td>
+          <td class="py-2.5 px-4 text-right no-print">
+            <button type="button" data-toggle-reserve="${escapeHtml(code)}" class="toggle-reserve-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amberwarm-50 hover:bg-amberwarm-100 text-amberwarm-700 border border-amberwarm-600/30">Alternar Reserva</button>
+          </td>
+        </tr>`;
+      }).join('');
+      document.querySelectorAll('.toggle-reserve-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const code = btn.dataset.toggleReserve;
+          if (!SERVICE_DATABASE[code]) return;
+          SERVICE_DATABASE[code].isReserve = !SERVICE_DATABASE[code].isReserve;
+          saveServicesDb();
+          renderSettingsServicesTable();
+          notify(`Serviço ${code}: Reserva = ${SERVICE_DATABASE[code].isReserve ? 'Sim' : 'Não'}.`, 'info');
+        });
+      });
+    }
+
+    function switchTab(tab) {
+      appState.activeTab = ['salario', 'controlo', 'definicoes'].includes(tab) ? tab : 'escala';
+      const panels = {
+        escala: document.getElementById('tabPanelEscala'),
+        salario: document.getElementById('tabPanelSalario'),
+        controlo: document.getElementById('tabPanelControlo'),
+        definicoes: document.getElementById('tabPanelDefinicoes'),
+      };
+      const activeCls = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-petrol-700 text-white transition';
+      const idleCls = 'tab-btn inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-surface text-slate-600 hover:text-slate-900 hover:bg-elevated border border-line transition';
+
+      Object.entries(panels).forEach(([key, el]) => {
+        if (el) el.classList.toggle('hidden', appState.activeTab !== key);
+        const btn = document.getElementById(`tabBtn${key.charAt(0).toUpperCase() + key.slice(1)}`);
+        if (btn) btn.className = appState.activeTab === key ? activeCls : idleCls;
+      });
+
+      if (appState.activeTab === 'salario') renderSalaryTab();
+      if (appState.activeTab === 'controlo') renderControlTab();
+      if (appState.activeTab === 'definicoes') renderSettingsServicesTable();
+    }
+
+    function syncSimForm() {
+      const cfg = getMonthSettings(appState.year, appState.month);
+      document.getElementById('baseSalaryInput').value = cfg.baseSalary;
+      document.getElementById('autoHourlyRateCheckbox').checked = Boolean(cfg.autoHourlyRate);
+      const hInput = document.getElementById('hourlyRateInput');
+      hInput.value = Number(cfg.hourlyRate || 0).toFixed(2);
+      hInput.disabled = Boolean(cfg.autoHourlyRate);
+      document.getElementById('overtimeMultInput').value = String(cfg.overtimeMultiplier ?? 1.5);
+      document.getElementById('mealDailyInput').value = cfg.mealDaily;
+      document.getElementById('mealModeSelect').value = cfg.mealMode === 'cash' ? 'cash' : 'card';
+      document.getElementById('irsRateInput').value = cfg.irsRate;
+      document.getElementById('ssRateInput').value = cfg.ssRate;
+      document.getElementById('otherDeductionsInput').value = cfg.otherDeductionsMonthly || 0;
+      document.getElementById('garnishmentModeSelect').value = cfg.garnishmentMode || 'none';
+    }
+
+    function updateReserveDrivingFieldVisibility(serviceCode) {
+      const wrap = document.getElementById('dayReserveDrivingWrap');
+      if (!wrap) return;
+      const svc = serviceCode ? getServiceRecord(serviceCode) : null;
+      const isReserve = Boolean(svc && svc.isReserve);
+      wrap.classList.toggle('hidden', !isReserve);
+      if (isReserve) updateReserveTotalBadge();
+    }
+
+    function computeLegDurationHours(leg) {
+      if (!leg) return 0;
+      const startRaw = String(leg.startTime || '').trim();
+      const endRaw = String(leg.endTime || '').trim();
+      if (!startRaw || !endRaw) return 0;
+      const startMins = parseTimeToMinutes(startRaw);
+      let endMins = parseTimeToMinutes(endRaw);
+      if (endMins <= startMins) endMins += 1440;
+      return Math.max(0, (endMins - startMins) / 60);
+    }
+
+    function computeEntryReserveHours(entry) {
+      if (!entry) return 0;
+      if (Array.isArray(entry.reserveLegs) && entry.reserveLegs.length > 0) {
+        return entry.reserveLegs.reduce((sum, leg) => sum + computeLegDurationHours(leg), 0);
+      }
+      return Math.max(0, Number(entry.reserveDrivingHours) || 0);
+    }
+
+    function updateReserveTotalBadge() {
+      const badge = document.getElementById('dayReserveDrivingTotalBadge');
+      const list = document.getElementById('dayReserveLegsList');
+      if (!badge || !list) return;
+      let total = 0;
+      list.querySelectorAll('[data-reserve-leg]').forEach((row) => {
+        total += computeLegDurationHours({
+          startTime: row.querySelector('.leg-start')?.value || '',
+          endTime: row.querySelector('.leg-end')?.value || '',
+        });
+      });
+      badge.textContent = `${formatHoursToHHMM(total)}h`;
+    }
+
+    function renderReserveLegsRows(legs = []) {
+      const list = document.getElementById('dayReserveLegsList');
+      if (!list) return;
+      const rows = Array.isArray(legs) && legs.length > 0
+        ? legs
+        : [{ service: '', route: '', startTime: '', endTime: '' }];
+
+      list.innerHTML = rows.map((leg, idx) => `
+        <div data-reserve-leg class="grid grid-cols-12 gap-1.5 items-center rounded-lg bg-surface border border-amberwarm-600/20 p-2">
+          <input type="text" value="${escapeHtml(leg.service || '')}" placeholder="Srv" aria-label="Serviço da linha ${idx + 1}"
+            class="leg-service col-span-2 rounded-md bg-page border border-line px-2 py-1.5 text-xs font-bold text-slate-900" />
+          <input type="text" value="${escapeHtml(leg.route || '')}" placeholder="Rota" aria-label="Rota da linha ${idx + 1}"
+            class="leg-route col-span-4 rounded-md bg-page border border-line px-2 py-1.5 text-xs font-medium text-slate-900" />
+          <input type="time" value="${escapeHtml(leg.startTime || '')}" aria-label="Hora início da linha ${idx + 1}"
+            class="leg-start col-span-2 rounded-md bg-page border border-line px-1.5 py-1.5 text-xs font-semibold text-slate-900" />
+          <input type="time" value="${escapeHtml(leg.endTime || '')}" aria-label="Hora fim da linha ${idx + 1}"
+            class="leg-end col-span-3 rounded-md bg-page border border-line px-1.5 py-1.5 text-xs font-semibold text-slate-900" />
+          <button type="button" title="Remover linha" aria-label="Remover linha"
+            class="leg-remove col-span-1 text-center text-rose-600 hover:bg-rose-50 rounded-md py-1 text-xs font-bold">✕</button>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.leg-start, .leg-end').forEach((inp) => {
+        inp.addEventListener('input', updateReserveTotalBadge);
+        inp.addEventListener('change', updateReserveTotalBadge);
+      });
+      list.querySelectorAll('.leg-remove').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rowsEls = list.querySelectorAll('[data-reserve-leg]');
+          if (rowsEls.length > 1) {
+            btn.closest('[data-reserve-leg]')?.remove();
+          } else {
+            const row = rowsEls[0];
+            row.querySelectorAll('input').forEach((i) => { i.value = ''; });
+          }
+          updateReserveTotalBadge();
+        });
+      });
+      updateReserveTotalBadge();
+    }
+
+    function openEditDayModal(dateKey) {
+      appState.activeDateKey = dateKey;
+      const [y, m, d] = dateKey.split('-').map(Number);
+      document.getElementById('editDayModalTitle').textContent = fmtFullDate.format(new Date(y, m - 1, d));
+      const ex = appState.entries[dateKey];
+      const svc = ex?.serviceNumber ? getServiceRecord(ex.serviceNumber) : null;
+      document.getElementById('dayServiceNumberInput').value = ex?.serviceNumber || '';
+      document.getElementById('dayNormalHoursInput').value = svc ? svc.workHoursLabel : formatHoursToHHMM(ex?.normalHours || 0);
+      const otInput = document.getElementById('dayOvertimeHoursInput');
+      if (otInput) otInput.value = ex?.overtimeHours || 0;
+      renderReserveLegsRows(ex?.reserveLegs || []);
+      updateReserveDrivingFieldVisibility(ex?.serviceNumber || '');
+      document.getElementById('dayNotesInput').value = ex?.notes || '';
+      document.getElementById('dayIsHolidayInput').checked = Boolean(ex?.isHoliday);
+      const modal = document.getElementById('editDayModal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeEditDayModal() {
+      appState.activeDateKey = null;
+      const modal = document.getElementById('editDayModal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+    }
+
+    function renderWeekPatternInputs() {
+      const container = document.getElementById('weekPatternSelectors');
+      container.innerHTML = WEEKDAY_NAMES_PT.map((name, idx) => `
+        <div><label class="block text-[11px] font-bold text-slate-500 mb-1">${name}</label>
+        <select data-day-idx="${idx}" class="wk-pattern-select w-full rounded-xl bg-page border border-line px-2.5 py-2 text-xs font-semibold">
+          ${Object.keys(SHIFT_CATALOG).map((c) => `<option value="${c}" ${appState.weekPattern[idx] === c ? 'selected' : ''}>${c}</option>`).join('')}
+        </select></div>
+      `).join('');
+      container.querySelectorAll('.wk-pattern-select').forEach((sel) => sel.addEventListener('change', () => {
+        appState.weekPattern[Number(sel.dataset.dayIdx)] = sel.value;
+      }));
+    }
+
+    function applyPatternToDayRange(s, e) {
+      const maxD = new Date(appState.year, appState.month + 1, 0).getDate();
+      const start = Math.max(1, Math.min(maxD, Number(s) || 1));
+      const end = Math.max(start, Math.min(maxD, Number(e) || maxD));
+      for (let d = start; d <= end; d++) {
+        const dt = new Date(appState.year, appState.month, d);
+        const code = appState.weekPattern[(dt.getDay() + 6) % 7] || 'M';
+        appState.entries[toDateKey(appState.year, appState.month, d)] = {
+          code, normalHours: SHIFT_CATALOG[code]?.normalHours ?? 8, overtimeHours: 0, notes: '',
+        };
+      }
+      saveEntries(); renderAll(); notify(`Padrão aplicado (${start}–${end}).`, 'success');
+    }
+
+    function clearDayRange(s, e) {
+      const maxD = new Date(appState.year, appState.month + 1, 0).getDate();
+      const start = Math.max(1, Math.min(maxD, Number(s) || 1));
+      const end = Math.max(start, Math.min(maxD, Number(e) || maxD));
+      for (let d = start; d <= end; d++) delete appState.entries[toDateKey(appState.year, appState.month, d)];
+      saveEntries(); renderAll(); notify(`Intervalo ${start}–${end} limpo.`, 'warn');
+    }
+
+    function bindEvents() {
+      ['escala', 'salario', 'controlo', 'definicoes'].forEach((t) =>
+        document.getElementById(`tabBtn${t.charAt(0).toUpperCase() + t.slice(1)}`).addEventListener('click', () => switchTab(t))
+      );
+      document.getElementById('gotoSalaryConfigBtn').addEventListener('click', () => switchTab('salario'));
+      document.getElementById('garnishmentModeSelect').addEventListener('change', (ev) => { setMonthSettings({ garnishmentMode: ev.target.value || 'none' }); renderAll(); });
+
+      const moveMonth = (delta) => {
+        const dt = new Date(appState.year, appState.month + delta, 1);
+        appState.year = dt.getFullYear(); appState.month = dt.getMonth();
+        const ctrlMonthEl = document.getElementById('controlMonthInput');
+        if (ctrlMonthEl) ctrlMonthEl.value = toMonthKey(appState.year, appState.month);
+        syncSimForm(); renderAll();
+      };
+      document.getElementById('prevMonthBtn').addEventListener('click', () => moveMonth(-1));
+      document.getElementById('nextMonthBtn').addEventListener('click', () => moveMonth(1));
+      document.getElementById('todayBtn').addEventListener('click', () => {
+        const now = new Date(); appState.year = now.getFullYear(); appState.month = now.getMonth();
+        const ctrlMonthEl = document.getElementById('controlMonthInput');
+        if (ctrlMonthEl) ctrlMonthEl.value = toMonthKey(appState.year, appState.month);
+        syncSimForm(); renderAll();
+      });
+
+      const panel = document.getElementById('weeklyPatternPanel');
+      document.getElementById('togglePatternDrawerBtn').addEventListener('click', () => panel.classList.toggle('hidden'));
+      document.getElementById('quickOpenPatternBtn').addEventListener('click', () => panel.classList.remove('hidden'));
+      document.getElementById('closePatternPanelBtn').addEventListener('click', () => panel.classList.add('hidden'));
+      document.getElementById('applyPatternRangeBtn').addEventListener('click', () => applyPatternToDayRange(document.getElementById('patternStartDay').value, document.getElementById('patternEndDay').value));
+      document.getElementById('applyPatternWholeMonthBtn').addEventListener('click', () => applyPatternToDayRange(1, new Date(appState.year, appState.month + 1, 0).getDate()));
+      document.getElementById('quickFillRangeBtn').addEventListener('click', () => applyPatternToDayRange(document.getElementById('quickRangeStart').value, document.getElementById('quickRangeEnd').value));
+      document.getElementById('quickClearRangeBtn').addEventListener('click', () => clearDayRange(document.getElementById('quickRangeStart').value, document.getElementById('quickRangeEnd').value));
+
+      const onSimChange = () => {
+        const cur = getMonthSettings(appState.year, appState.month);
+        const baseSalary = Math.max(0, Number(document.getElementById('baseSalaryInput').value) || 0);
+        const autoHourlyRate = document.getElementById('autoHourlyRateCheckbox').checked;
+        const hInput = document.getElementById('hourlyRateInput');
+        hInput.disabled = autoHourlyRate;
+        const hourlyRate = autoHourlyRate
+          ? Number((baseSalary / 240).toFixed(2))
+          : Math.max(0, Number(hInput.value) || cur.hourlyRate || 0);
+        if (autoHourlyRate) hInput.value = hourlyRate.toFixed(2);
+        setMonthSettings({
+          baseSalary, autoHourlyRate, hourlyRate,
+          overtimeMultiplier: Number(document.getElementById('overtimeMultInput').value) || 1.5,
+          mealDaily: Math.max(0, Number(document.getElementById('mealDailyInput').value) || 0),
+          mealMode: document.getElementById('mealModeSelect').value === 'cash' ? 'cash' : 'card',
+          irsRate: Math.max(0, Math.min(60, Number(document.getElementById('irsRateInput').value) || 0)),
+          ssRate: Math.max(0, Math.min(60, Number(document.getElementById('ssRateInput').value) || 0)),
+          otherDeductionsMonthly: Math.max(0, Number(document.getElementById('otherDeductionsInput').value) || 0),
+        });
+        renderAll();
+      };
+      ['baseSalaryInput', 'hourlyRateInput', 'autoHourlyRateCheckbox', 'overtimeMultInput', 'mealDailyInput', 'mealModeSelect', 'irsRateInput', 'ssRateInput', 'otherDeductionsInput']
+        .forEach((id) => { const el = document.getElementById(id); el.addEventListener('input', onSimChange); el.addEventListener('change', onSimChange); });
+
+      document.getElementById('closeEditModalBtn').addEventListener('click', closeEditDayModal);
+      document.getElementById('cancelEditDayBtn').addEventListener('click', closeEditDayModal);
+      const addLegBtn = document.getElementById('addReserveLegBtn');
+      if (addLegBtn) {
+        addLegBtn.addEventListener('click', () => {
+          const list = document.getElementById('dayReserveLegsList');
+          if (!list) return;
+          const currentLegs = Array.from(list.querySelectorAll('[data-reserve-leg]')).map((row) => ({
+            service: row.querySelector('.leg-service')?.value || '',
+            route: row.querySelector('.leg-route')?.value || '',
+            startTime: row.querySelector('.leg-start')?.value || '',
+            endTime: row.querySelector('.leg-end')?.value || '',
+          }));
+          currentLegs.push({ service: '', route: '', startTime: '', endTime: '' });
+          renderReserveLegsRows(currentLegs);
+        });
+      }
+      const daySvcInputEl = document.getElementById('dayServiceNumberInput');
+      if (daySvcInputEl) {
+        const onDaySvcChange = () => updateReserveDrivingFieldVisibility(daySvcInputEl.value);
+        daySvcInputEl.addEventListener('input', onDaySvcChange);
+        daySvcInputEl.addEventListener('change', onDaySvcChange);
+      }
+      document.getElementById('clearDayBtn').addEventListener('click', () => {
+        if (!appState.activeDateKey) return;
+        delete appState.entries[appState.activeDateKey];
+        saveEntries(); closeEditDayModal(); renderAll();
+      });
+      document.getElementById('editDayForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!appState.activeDateKey) return;
+        const serviceNumber = document.getElementById('dayServiceNumberInput').value.trim().toUpperCase();
+        const svc = serviceNumber ? getServiceRecord(serviceNumber) : null;
+        const normalHours = svc ? svc.workHours : parseHHMMOrDecimalToHours(document.getElementById('dayNormalHoursInput').value);
+        const overtimeHours = Math.max(0, Number(document.getElementById('dayOvertimeHoursInput').value) || 0);
+        const reserveLegs = (svc && svc.isReserve)
+          ? Array.from(document.querySelectorAll('#dayReserveLegsList [data-reserve-leg]'))
+              .map((row) => ({
+                service: (row.querySelector('.leg-service')?.value || '').trim().toUpperCase(),
+                route: (row.querySelector('.leg-route')?.value || '').trim(),
+                startTime: (row.querySelector('.leg-start')?.value || '').trim(),
+                endTime: (row.querySelector('.leg-end')?.value || '').trim(),
+              }))
+              .filter((leg) => leg.service || leg.route || leg.startTime || leg.endTime)
+          : [];
+        const reserveDrivingHours = reserveLegs.reduce((sum, leg) => sum + computeLegDurationHours(leg), 0);
+        const notes = document.getElementById('dayNotesInput').value.trim();
+        const isHoliday = Boolean(document.getElementById('dayIsHolidayInput').checked);
+        appState.entries[appState.activeDateKey] = {
+          code: svc ? inferShiftTypeFromService(svc) : (serviceNumber ? 'CUSTOM' : 'M'),
+          customCode: svc ? '' : serviceNumber,
+          serviceNumber, normalHours, overtimeHours, reserveDrivingHours, reserveLegs, notes, isHoliday,
+        };
+        saveEntries(); closeEditDayModal(); renderAll(); notify('Dia guardado.', 'success');
+      });
+
+      document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+      document.getElementById('clearMonthBtn').addEventListener('click', () => askConfirm('Limpar mês?', 'Apagar todos os registos deste mês?', () => clearDayRange(1, new Date(appState.year, appState.month + 1, 0).getDate())));
+      document.getElementById('resetDemoBtn').addEventListener('click', () => askConfirm('Repor exemplo?', 'Limpar todos os registos da escala?', () => { appState.entries = {}; saveEntries(); renderAll(); }));
+      document.getElementById('confirmDialogCancel').addEventListener('click', hideConfirm);
+      document.getElementById('confirmDialogOk').addEventListener('click', () => { const cb = appState.pendingConfirm; hideConfirm(); if (typeof cb === 'function') cb(); });
+      document.getElementById('settingsSearchInput').addEventListener('input', renderSettingsServicesTable);
+      document.getElementById('settingsNewServiceBtn').addEventListener('click', () => document.getElementById('settingsServiceForm').classList.remove('hidden'));
+      document.getElementById('settingsCancelServiceBtn').addEventListener('click', () => document.getElementById('settingsServiceForm').classList.add('hidden'));
+      document.getElementById('settingsServiceForm').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        const code = document.getElementById('svcCodeInput').value.trim().toUpperCase();
+        const workHours = parseHHMMOrDecimalToHours(document.getElementById('svcWorkHoursInput').value);
+        SERVICE_DATABASE[code] = {
+          service: code,
+          entry: document.getElementById('svcEntryInput').value.trim(),
+          exit: document.getElementById('svcExitInput').value.trim(),
+          breakTime: document.getElementById('svcBreakInput').value.trim() || '1:00',
+          workHours, workHoursLabel: formatHoursToHHMM(workHours),
+          exitDayOffset: Number(document.getElementById('svcOffsetInput').value) === 1 ? 1 : 0,
+          isReserve: Boolean(document.getElementById('svcIsReserveInput').checked),
+        };
+        saveServicesDb();
+        document.getElementById('svcIsReserveInput').checked = false;
+        document.getElementById('settingsServiceForm').classList.add('hidden');
+        renderSettingsServicesTable();
+        notify(`Serviço ${code} guardado.`, 'success');
+      });
+      document.getElementById('settingsResetServicesBtn').addEventListener('click', () => {
+        Object.keys(SERVICE_DATABASE).forEach((k) => delete SERVICE_DATABASE[k]);
+        Object.assign(SERVICE_DATABASE, JSON.parse(JSON.stringify(window.__DEFAULT_SERVICES__ || {})));
+        localStorage.removeItem(STORAGE_KEYS.SERVICES); renderSettingsServicesTable();
+      });
+      const ctrlModeEl = document.getElementById('controlFilterMode');
+      if (ctrlModeEl) ctrlModeEl.addEventListener('change', renderControlTab);
+      const ctrlMonthEl = document.getElementById('controlMonthInput');
+      if (ctrlMonthEl) ctrlMonthEl.addEventListener('change', renderControlTab);
+      const ctrlStartEl = document.getElementById('controlStartDate');
+      if (ctrlStartEl) ctrlStartEl.addEventListener('change', renderControlTab);
+      const ctrlEndEl = document.getElementById('controlEndDate');
+      if (ctrlEndEl) ctrlEndEl.addEventListener('change', renderControlTab);
+      const ctrlSortEl = document.getElementById('controlSortSelect');
+      if (ctrlSortEl) ctrlSortEl.addEventListener('change', renderControlTab);
+      const ctrlResetEl = document.getElementById('controlResetFiltersBtn');
+      if (ctrlResetEl) {
+        ctrlResetEl.addEventListener('click', () => {
+          if (ctrlModeEl) ctrlModeEl.value = 'month';
+          if (ctrlMonthEl) ctrlMonthEl.value = `${appState.year}-${String(appState.month + 1).padStart(2, '0')}`;
+          if (ctrlStartEl) ctrlStartEl.value = '';
+          if (ctrlEndEl) ctrlEndEl.value = '';
+          if (ctrlSortEl) ctrlSortEl.value = 'service_asc';
+          renderControlTab();
+        });
+      }
+    }
+
+    loadStorage();
+    renderWeekPatternInputs();
+    syncSimForm();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
